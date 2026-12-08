@@ -884,7 +884,8 @@ function migrateTpl4(t){if(!t||t.v>=4)return;const S=t.w/3997,g=t.items.find(i=>
   if(g&&bg&&/season 14/i.test(t.name)){Object.assign(g,{x:Math.round(1360*S),y:Math.round(1500*S),w:Math.round(1276*S),h:Math.round(1892*S),anchor:null});const b=g.boxes.find(x=>x.kind==='picture');Object.assign(b,{x:0,y:0,w:g.w,h:g.h,fit:'cover'});
     t.items.splice(t.items.indexOf(g),1);t.items.splice(t.items.indexOf(bg)+1,0,g)}
   t.items.forEach(gr=>{if(gr.type==='group'&&['Identity','Equipment','Soul'].includes(gr.name))gr.boxes.forEach(b=>{if(b.kind==='text'&&!(b.pitch>0)&&!/^Soul notes/.test(b.label)){b.valign='middle';b.fitText=true}})});t.v=4}
-function migrateWorld(w){(w.templates||[]).forEach(t=>{migrateTpl(t);migrateTpl3(t);migrateTpl4(t)})}
+function migrateWorld(w){(w.templates||[]).forEach(t=>{migrateTpl(t);migrateTpl3(t);migrateTpl4(t)});
+  const r=w.rules;if(r&&!r.swapSC){const a=(r.resources||[]).find(x=>x.id==='stamina'),b=(r.resources||[]).find(x=>x.id==='charge');if(a&&b&&a.name==='Stamina'&&b.name==='Charge'){a.name='Charge';b.name='Stamina'}r.swapSC=1}}
 function newTemplate(name,w,hh,starter){const s=Math.min(w,hh);
   const t={id:uid(),v:3,name,w,h:hh,bg:{color:'#f1e6cc',color2:'#d9c399',grad:true,angle:180,img:null,fit:'cover',imgOpacity:1},
     border:{w:R(s*.012),color:'#5a3d1e',r:R(s*.03)},
@@ -919,7 +920,7 @@ function layoutRects(t){const L=t.layout,m=L.margin,g=L.gap,W=t.w-2*m,H=t.h-2*m;
 function fitCSS(f){return{cover:'background-size:cover;background-position:center;background-repeat:no-repeat',contain:'background-size:contain;background-position:center;background-repeat:no-repeat',stretch:'background-size:100% 100%',tile:'background-size:auto;background-repeat:repeat'}[f]||''}
 /* ================= RULES: sublevels, XP, stats, energies, body properties ================= */
 const st_=(id,name,short,cap)=>({id,name,short,cap:cap||'std'});
-function defaultRules(){return{v:1,
+function defaultRules(){return{v:1,swapSC:1,
   xp:{costs:[50,100,200],growth:1.5,max:100},
   caps:{std:{base:10,step:5,every:10},slow:{base:1,step:1,every:10}},
   disciplines:[
@@ -936,8 +937,8 @@ function defaultRules(){return{v:1,
     {id:'will',name:'Willpower',group:'magic',perLevel:2,levelable:true,mode:'add',from:[{d:'know',s:'int',k:2}],color:'#8a4dff',img:null},
     {id:'corr',name:'Corruption',group:'magic',perLevel:2,levelable:true,mode:'add',from:[{d:'social',s:'lie',k:2},{d:'magic',s:'sce',k:2}],color:'#e0202c',img:null},
     {id:'hp',name:'HP',group:'body',perLevel:2,levelable:true,mode:'add',from:[{d:'combat',s:'atk',k:2},{d:'craft',s:'lift',k:2},{d:'combat',s:'def',k:2}],color:'#ff3030',img:null},
-    {id:'stamina',name:'Stamina',group:'body',perLevel:2,levelable:true,mode:'add',from:[{d:'craft',s:'end',k:2}],color:'#7ee03a',img:null},
-    {id:'charge',name:'Charge',group:'body',perLevel:4,levelable:true,mode:'add',from:[{d:'craft',s:'end',k:4}],color:'#ffe23a',img:null},
+    {id:'stamina',name:'Charge',group:'body',perLevel:2,levelable:true,mode:'add',from:[{d:'craft',s:'end',k:2}],color:'#7ee03a',img:null},
+    {id:'charge',name:'Stamina',group:'body',perLevel:4,levelable:true,mode:'add',from:[{d:'craft',s:'end',k:4}],color:'#ffe23a',img:null},
     {id:'sotress',name:'Sotress',group:'body',perLevel:4,levelable:true,mode:'add',from:[{d:'combat',s:'rea',k:1},{d:'craft',s:'flex',k:1}],color:'#d9d9d9',img:null},
     {id:'ventorull',name:'Ventorull',group:'body',perLevel:1,levelable:true,mode:'add',from:[{d:'craft',s:'end',k:1},{d:'combat',s:'def',k:1}],color:'#3affb0',img:null},
     {id:'infection',name:'Infection',group:'body',perLevel:0,levelable:false,mode:'add',from:[],color:'#ff6a1a',img:null},
@@ -2425,7 +2426,7 @@ window.addEventListener('blur',()=>{spaceDown=false;cStage.classList.remove('pan
 window.addEventListener('beforeunload',()=>{if(ME.map)makeThumb();flush()});
 
 /* ================= new version notice ================= */
-const BUILD='2026-12-09.7';
+const BUILD='2026-12-09.8';
 async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||$('#updbar'))return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD){const b=h('<div class="updbar" id="updbar" role="status">A new version of PollyMorph is out. <button class="btn sm pri">Reload now</button></div>');$('button',b).onclick=()=>location.reload();document.body.append(b)}}catch(e){}}
 setTimeout(checkUpdate,15000);setInterval(checkUpdate,90000);
