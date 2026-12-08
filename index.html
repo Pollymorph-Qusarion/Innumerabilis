@@ -1491,7 +1491,11 @@ const GHPAGES=!!ghFromURL();
 const ghCfg=()=>LS.get('gh',{});
 function route(){if(location.hash==='#writer'){if(!writerScreens.includes(cur))enterWriter()}else if(!cur||writerScreens.includes(cur)||cur==='gate')show('home')}
 function enterWriter(){const c=ghCfg();if(GHPAGES&&!(c.ok&&c.token)){show('gate');return}show('worlds')}
-screens.worlds.enter=()=>{if(location.hash!=='#writer'){try{history.replaceState(null,'','#writer')}catch(e){}}renderWorlds()};
+screens.worlds.enter=()=>{if(location.hash!=='#writer'){try{history.replaceState(null,'','#writer')}catch(e){}}renderWorlds();loadBundled()};
+const BUNDLED=['templates/season-14-world.json'];
+async function loadBundled(){for(const path of BUNDLED){const key='bundled:'+path;if(LS.get(key,false))continue;
+  const w=await fetchJSON(path);if(!w||!Array.isArray(w.templates))continue;LS.set(key,true);
+  if(DB.worlds.some(x=>x.id===w.id))continue;w.assets=w.assets||{};migrateWorld(w);DB.worlds.unshift(w);save();if(cur==='worlds')renderWorlds();toast(`Added “${w.name}” with its player card`)}}
 async function verifyGH(c){if(!c.token||!c.owner||!c.repo)return{ok:false,msg:'Fill in the token, owner and repository.'};
   try{const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}`,{headers:{Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json'}});
     if(r.status===401)return{ok:false,msg:'GitHub rejected that token. Check that you copied all of it and that it has not expired.'};
