@@ -179,7 +179,7 @@ input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
 @media(max-width:900px){.libwrap{grid-template-columns:170px minmax(0,1fr)}.libdetail{position:fixed;right:0;top:0;bottom:0;z-index:40;box-shadow:-20px 0 40px rgba(0,0,0,.5)}.pick{grid-template-columns:1fr}.pick .pside{display:none}}
 .bpic{position:absolute;inset:0;background-position:center;background-repeat:no-repeat;border-radius:inherit}
 .bpic.empty{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,rgba(253,154,0,.07) 0 14px,transparent 14px 28px);color:rgba(253,154,0,.55);font:600 18px Inter,sans-serif}
-.it-pic{padding:0}#pc-stage .it-pic{cursor:pointer}
+.it-pic{padding:0}#pc-stage .it-pic:has(.bpic.empty){cursor:pointer}
 .it-box.ruled{padding:0 .2em}.ruled .btext{overflow:hidden;white-space:pre;text-overflow:clip}
 /* editor bars */
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);z-index:20;position:relative}
@@ -1941,7 +1941,7 @@ pcStage.addEventListener('pointerdown',e=>{if(e.target.closest('.hint'))return;
     if(sec){pcWin.classList.remove('min');sec.scrollIntoView({block:'start',behavior:'smooth'});sec.classList.add('flash');setTimeout(()=>sec.classList.remove('flash'),900);return}}
   const bt=e.target.closest('.it-btn');if(bt&&e.button===0&&canEdit()){e.preventDefault();const t=baseTpl(PC.c),it=t.items.find(i=>i.id===bt.dataset.id);if(it&&pressBtn(t,pAcc,it)){PC.sel=it.target;renderPC();refreshPNums();psave()}return}
   const b=e.target.closest('.it-box');
-  if(b&&e.button===0&&b.classList.contains('it-pic')&&canEdit()){pickPicture(b.dataset.id);return}
+  if(b&&e.button===0&&b.classList.contains('it-pic')&&canEdit()&&!PC.c.values[b.dataset.id]){pickPicture(b.dataset.id);return}
   if(b&&e.button===0){const fld=$(`[data-id="${b.dataset.id}"],[data-pnum="${b.dataset.id}"]`,pcText);if(fld){pcWin.classList.remove('min');fld.scrollIntoView({block:'center'});setTimeout(()=>{fld.focus();fld.select&&fld.dataset.pnum&&fld.select()},0);return}}
   startPan(e,PC,pcStage,applyPC)});
 pcStage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(PC,pcStage,applyPC,e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)))},{passive:false});
@@ -2432,7 +2432,7 @@ window.addEventListener('blur',()=>{spaceDown=false;cStage.classList.remove('pan
 window.addEventListener('beforeunload',()=>{if(ME.map)makeThumb();flush()});
 
 /* ================= new version notice ================= */
-const BUILD='2026-12-09.11';
+const BUILD='2026-12-09.12';
 async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||$('#updbar'))return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD){const b=h('<div class="updbar" id="updbar" role="status">A new version of PollyMorph is out. <button class="btn sm pri">Reload now</button></div>');$('button',b).onclick=()=>location.reload();document.body.append(b)}}catch(e){}}
 setTimeout(checkUpdate,15000);setInterval(checkUpdate,90000);
