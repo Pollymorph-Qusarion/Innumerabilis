@@ -2166,7 +2166,7 @@ async function hostLogin(pl,m){const name=String(m.name||'').trim().replace(/\s+
   const tok=[...crypto.getRandomValues(new Uint8Array(18))].map(x=>x.toString(16).padStart(2,'0')).join('');acc.tokens=[tok,...(acc.tokens||[])].slice(0,10);save();hostAccept(pl,acc,tok)}
 function hostAccept(pl,acc,tok){pl.fails=0;
   pl.account={id:acc.id,name:acc.name};pl.name=acc.name;pl.charId=null;pl.edit=editSet().includes(acc.id);flush();
-  pl.conn.send({t:'auth',ok:true,account:pl.account,token:tok,chars:PDB.chars.filter(c=>c.worldId===NET.worldId&&c.owner===acc.id)});
+  pl.conn.send({t:'auth',ok:true,account:pl.account,token:tok,wid:NET.worldId,chars:PDB.chars.filter(c=>c.worldId===NET.worldId&&c.owner===acc.id)});
   pl.conn.send({t:'world',world:NET.world});pl.conn.send({t:'perm',edit:pl.edit});const ids=liveCharIds();pl.conn.send({t:'roster',chars:PDB.chars.filter(c=>ids.has(c.id))});
   renderHostBar()}
 function renderAccounts(){const el=$('#wd-accts');if(!el||!W)return;const A=accounts(),on=new Set([...NET.players.values()].filter(p=>p.account).map(p=>p.account.id));
@@ -2178,12 +2178,12 @@ function showLogin(){if(cur!=='join')show('join');$('#jn-code').textContent=NET.
 function sendLogin(create){const name=$('#jn-name').value.trim(),pin=$('#jn-pin').value.trim();if(!name||!/^\d{4,8}$/.test(pin)){$('#jn-err').textContent='Enter your name and a PIN of 4 to 8 digits.';return}if(!NET.conn){$('#jn-err').textContent='Not connected to the game.';return}$('#jn-err').textContent='Checking…';NET.conn.send({t:'login',name,pin,create})}
 $('#jn-login').addEventListener('submit',e=>{e.preventDefault();sendLogin(false)});$('#jn-create').onclick=()=>sendLogin(true);
 $('#pw-live').addEventListener('click',e=>{if(e.target.closest('[data-logout]'))doLogout()});
-function helloMsg(code){const s=LS.get('wf-sess:'+code,null);return s&&s.token?{t:'hello',v:2,acc:s.acc,token:s.token}:{t:'hello',v:2}}
-function doLogout(){const s=LS.get('wf-sess:'+NET.code,null);if(NET.conn)NET.conn.send({t:'logout',token:s&&s.token});LS.del('wf-sess:'+NET.code);NET.account=null;NET.roster=[];NET.edit=false;updAcct();toast('Logged out');if(NET.conn)showLogin();else show('home')}
-function updAcct(){const a=NET.role==='player'&&NET.account,el=$('#acct');if(!el)return;el.hidden=!a;document.body.classList.toggle('hasacct',!!a);if(!a){$('#acct-menu').hidden=true;return}
+function helloMsg(code,wid){const s=LS.get('wf-sess:'+code,null)||(wid?LS.get('wf-sess:w:'+wid,null):null);return s&&s.token?{t:'hello',v:2,acc:s.acc,token:s.token}:{t:'hello',v:2}}
+function doLogout(){const wid=NET.worldId||(PW&&PW.id),s=LS.get('wf-sess:'+NET.code,null)||LS.get('wf-sess:w:'+wid,null);if(NET.conn)NET.conn.send({t:'logout',token:s&&s.token});LS.del('wf-sess:'+NET.code);LS.del('wf-sess:w:'+wid);LS.del('wf-last');NET.account=null;NET.roster=[];NET.edit=false;updAcct();toast('Logged out');if(NET.conn)showLogin();else show('home')}
+function updAcct(){const sv=!NET.role&&PW&&!PREVIEW&&['pworld','pchar','pmap'].includes(cur)?LS.get('wf-sess:w:'+PW.id,null):null,a=(NET.role==='player'&&NET.account)||(sv&&sv.name?{id:sv.acc,name:sv.name}:null),el=$('#acct');if(!el)return;el.hidden=!a;document.body.classList.toggle('hasacct',!!a);if(!a){$('#acct-menu').hidden=true;return}
   const ini=esc((a.name||'?').trim().charAt(0).toUpperCase()),ch=PW&&PDB.chars.find(c=>c.owner===a.id&&charAvatar(c)),av=ch?charAvatar(ch):null,btn=$('#acct-btn');
   btn.style.backgroundImage=av?`url(${av})`:'';btn.textContent=av?'':(a.name||'?').trim().charAt(0).toUpperCase();btn.title='Your account: '+a.name;
-  $('#acct-menu').innerHTML=`<div class="acctn"><span class="cav"${av?` style="background-image:url(${av})"`:''}>${av?'':ini}</span><div><b>${esc(a.name)}</b><small>${NET.conn?'<span class="livedot"></span>In the game':'Not connected'}</small></div></div><p class="tip" style="margin:4px 0 10px">You stay logged in on this device, so you will not need your PIN next time. Log out if other people use this device.</p><button class="btn sm danger" data-logout2 style="width:100%;justify-content:center">Log out</button>`}
+  $('#acct-menu').innerHTML=`<div class="acctn"><span class="cav"${av?` style="background-image:url(${av})"`:''}>${av?'':ini}</span><div><b>${esc(a.name)}</b><small>${NET.conn?'<span class="livedot"></span>In the game':'Logged in · waiting for the writer to host'}</small></div></div><p class="tip" style="margin:4px 0 10px">You stay logged in on this device, so you will not need your PIN next time. Log out if other people use this device.</p><button class="btn sm danger" data-logout2 style="width:100%;justify-content:center">Log out</button>`}
 $('#acct-btn').addEventListener('click',e=>{e.stopPropagation();const m=$('#acct-menu');m.hidden=!m.hidden});
 $('#acct-menu').addEventListener('click',e=>{if(e.target.closest('[data-logout2]')){$('#acct-menu').hidden=true;doLogout()}});
 document.addEventListener('click',e=>{if(!e.target.closest('#acct'))$('#acct-menu').hidden=true});
@@ -2196,14 +2196,19 @@ function renderOthers(){const wrap=$('#pw-others-wrap');if(!wrap)return;const L=
 $('#pw-others').addEventListener('click',e=>{if(!e.target.closest('[data-oview]'))return;const t=e.target.closest('.tile'),c=t&&(NET.roster||[]).find(x=>x.id===t.dataset.id);if(c)openOther(c)});
 /* join automatically when the writer starts hosting the world a player has open */
 const AJ={busy:false};
-setInterval(async()=>{if(AJ.busy||NET.role)return;
+async function ajTick(){if(AJ.busy||NET.role)return;
   if(cur==='join'){const code=$('#jn-code').textContent;if(code&&!$('#jn-retry').hidden){AJ.busy=true;try{await joinGame(code)}finally{AJ.busy=false}}return}
   if(PREVIEW||!PW||!['pworld','pchar','pmap'].includes(cur))return;
   AJ.busy=true;const code=codeFor(PW.id);
   try{const conn=await TRANSPORT().join(code);if(NET.role){conn.close();return}
     Object.assign(NET,{role:'player',code,conn,edit:false,roster:[],account:null});conn.onData(playerMsg);
-    conn.onClose(()=>{if(NET.conn===conn){NET.conn=null;netChip();toast('Disconnected from the game')}});conn.send(helloMsg(code));netChip();toast('The writer is hosting this world: joining the game…')}
-  catch(e){}finally{AJ.busy=false}},10000);
+    conn.onClose(()=>{if(NET.conn===conn){NET.conn=null;netChip();toast('Disconnected from the game')}});conn.send(helloMsg(code,PW.id));netChip();toast('The writer is hosting this world: joining the game…')}
+  catch(e){}finally{AJ.busy=false}}
+setInterval(ajTick,10000);
+async function resumePlayer(){if(location.hash||cur!=='home')return;const l=LS.get('wf-last',null);if(!l||!l.worldId)return;if(!(LS.get('wf-sess:w:'+l.worldId,null)||LS.get('wf-sess:'+l.code,null)))return;
+  let w=null;try{w=await kv('readonly','hosted:'+l.worldId)}catch(_){}
+  if(!w){const idx=await fetchJSON('worlds/index.json'),en=Array.isArray(idx)&&idx.find(e=>e.id===l.worldId);if(en)w=await fetchJSON(en.file)}
+  if(!w||!Array.isArray(w.templates)||cur!=='home'||NET.role)return;w.assets=w.assets||{};migrateWorld(w);PW=w;PREVIEW=false;show('pworld');ajTick()}
 let CTL=null;
 function ctabList(){const w=PW;if(!w)return{chars:[],maps:[]};const host=NET.role==='host'&&NET.worldId===w.id,writer=PREVIEW||host,chars=[];
   if(host)NET.players.forEach(p=>{const c=p.charId&&PDB.chars.find(x=>x.id===p.charId);if(c&&!chars.some(x=>x.c===c))chars.push({c,kind:'gm'})});
@@ -2250,12 +2255,12 @@ async function joinGame(code){code=String(code||'').trim().toLowerCase();if(!cod
     conn.onData(playerMsg);conn.onClose(()=>{if(NET.conn===conn){NET.conn=null;netChip();toast('Disconnected from the game');if(cur==='join')$('#jn-msg').textContent='Disconnected.'}});conn.send(helloMsg(code));$('#jn-msg').textContent='Connected. Waiting for the writer…';netChip()}
   catch(e){$('#jn-msg').textContent=e.message||String(e);$('#jn-retry').hidden=false}}
 function playerMsg(m){if(!m||!m.t)return;
-  if(m.t==='world'){const w=m.world;w.assets=w.assets||{};migrateWorld(w);const was=PW&&PW.id;PW=w;PREVIEW=false;NET.worldId=w.id;try{kv('readwrite','hosted:'+w.id,w)}catch(_){}
+  if(m.t==='world'){const w=m.world;w.assets=w.assets||{};migrateWorld(w);const was=PW&&PW.id;PW=w;PREVIEW=false;NET.worldId=w.id;LS.set('wf-last',{code:NET.code,worldId:w.id});try{kv('readwrite','hosted:'+w.id,w)}catch(_){}
     if(cur==='join'||cur==='home'||(cur==='pworld'&&was===w.id))show('pworld');else if(cur==='pchar'&&PC.c&&PC.c.worldId===w.id){renderPC();renderPCText()}netChip()}
   if(m.t==='char'&&m.char)applyRemoteChar(m.char);
   if(m.t==='roll'&&m.e)addRoll(NET.worldId,m.e,false);
-  if(m.t==='need-login'){LS.del('wf-sess:'+NET.code);NET.account=null;updAcct();showLogin()}
-  if(m.t==='auth'){if(!m.ok){$('#jn-err').textContent=m.msg||'Could not log in';return}NET.account=m.account;LS.set('wf-lastname',m.account.name);if(m.token)LS.set('wf-sess:'+NET.code,{acc:m.account.id,token:m.token});updAcct();(m.chars||[]).forEach(c=>{const i=PDB.chars.findIndex(x=>x.id===c.id);if(i>=0){const o=PDB.chars[i];Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,c)}else PDB.chars.push(c)});if(cur==='pchar'&&PC.c&&!PC.view){renderPC();renderPCText()}try{kv('readwrite','player',PDB)}catch(_){}$('#jn-login').hidden=true;$('#jn-pin').value='';$('#jn-msg').textContent=`Logged in as ${m.account.name}. Loading the world…`;toast('Welcome, '+m.account.name)}
+  if(m.t==='need-login'){LS.del('wf-sess:'+NET.code);if(PW)LS.del('wf-sess:w:'+PW.id);NET.account=null;updAcct();showLogin()}
+  if(m.t==='auth'){if(!m.ok){$('#jn-err').textContent=m.msg||'Could not log in';return}NET.account=m.account;LS.set('wf-lastname',m.account.name);if(m.token){const sv={acc:m.account.id,token:m.token,name:m.account.name};LS.set('wf-sess:'+NET.code,sv);if(m.wid)LS.set('wf-sess:w:'+m.wid,sv)}updAcct();(m.chars||[]).forEach(c=>{const i=PDB.chars.findIndex(x=>x.id===c.id);if(i>=0){const o=PDB.chars[i];Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,c)}else PDB.chars.push(c)});if(cur==='pchar'&&PC.c&&!PC.view){renderPC();renderPCText()}try{kv('readwrite','player',PDB)}catch(_){}$('#jn-login').hidden=true;$('#jn-pin').value='';$('#jn-msg').textContent=`Logged in as ${m.account.name}. Loading the world…`;toast('Welcome, '+m.account.name)}
   if(m.t==='roster'){NET.roster=(m.chars||[]).filter(c=>!(NET.account&&c.owner===NET.account.id));refreshOther()}
   if(m.t==='other'&&m.char&&!(NET.account&&m.char.owner===NET.account.id)){NET.roster=NET.roster||[];const i=NET.roster.findIndex(x=>x.id===m.char.id);if(i>=0)NET.roster[i]=m.char;else NET.roster.push(m.char);refreshOther()}
   if(m.t==='perm'){const was=NET.edit;NET.edit=!!m.edit;if(was!==NET.edit)toast(NET.edit?'The writer gave you editing: you can change your character':'Editing is off: your character is view only');if(cur==='pchar')renderPCText();netChip()}
@@ -2411,14 +2416,14 @@ window.addEventListener('blur',()=>{spaceDown=false;cStage.classList.remove('pan
 window.addEventListener('beforeunload',()=>{if(ME.map)makeThumb();flush()});
 
 /* ================= new version notice ================= */
-const BUILD='2026-12-09.4';
+const BUILD='2026-12-09.5';
 async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||$('#updbar'))return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD){const b=h('<div class="updbar" id="updbar" role="status">A new version of PollyMorph is out. <button class="btn sm pri">Reload now</button></div>');$('button',b).onclick=()=>location.reload();document.body.append(b)}}catch(e){}}
 setTimeout(checkUpdate,15000);setInterval(checkUpdate,90000);
 /* ================= boot ================= */
 (async()=>{try{const d=await kv('readonly','db');if(d&&Array.isArray(d.worlds)){DB=d;DB.worlds.forEach(migrateWorld)}}catch(e){setStatus('Browser storage unavailable: export your world to keep it')}
   try{const d=await kv('readonly','player');if(d&&Array.isArray(d.chars))PDB=d}catch(e){}
-  window.addEventListener('hashchange',route);route()})();
+  window.addEventListener('hashchange',route);route();resumePlayer()})();
 }
 </script>
 </body>
