@@ -1892,7 +1892,7 @@ const pcWin=makeWin($('#pc-wins'),'pc-text','Your character',{x:()=>Math.max(12,
 function setPcTab(t){PC.tab=t;$$('[data-pt]',pcBody).forEach(b=>b.classList.toggle('on',b.dataset.pt===t));pcText.hidden=t!=='card';pcDice.hidden=t!=='dice';if(t==='dice')renderDiceBox(pcDice);refreshDice()}
 pcBody.querySelector('.pctabs').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(b)setPcTab(b.dataset.pt)});
 function openOther(c){PC.c=c;PC.sel=null;PC.view=true;PC.gm=false;PC.back='pworld';show('pchar')}
-function openChar(c){PC.c=c;PC.sel=null;PC.view=false;if(NET.role==='player'&&NET.conn&&c.worldId===NET.worldId)NET.conn.send({t:'char',char:c,claim:true});if(NET.role==='host'&&NET.worldId===c.worldId)NET.players.forEach(p=>{if(p.charId===c.id)p.conn.send({t:'char',char:c})});show('pchar')}
+function openChar(c){PC.c=c;PC.sel=null;PC.view=false;if(NET.role==='player'&&NET.conn&&c.worldId===NET.worldId)NET.conn.send({t:'char',char:c,claim:true});if(NET.role==='host'&&NET.worldId===c.worldId)sendToOwner(c);show('pchar')}
 screens.pchar={enter(){renderCTabs();setPcTab(PC.tab||'card');$('#pc-gm').hidden=!PREVIEW||PC.view;$('#pc-gm').classList.toggle('on',PC.gm);$('#pc-name').value=PC.c.name;pstat('');renderPC();renderPCText();requestAnimationFrame(fitPC)}};
 $('#pc-back').onclick=()=>{rtip.style.display='none';show(PC.back==='world'||PC.back==='gm'?PC.back:'pworld')};
 $('#pc-gm').onclick=()=>{PC.gm=!PC.gm;$('#pc-gm').classList.toggle('on',PC.gm);renderPCText()};
@@ -2196,6 +2196,7 @@ $('#acct-menu').addEventListener('click',e=>{if(e.target.closest('[data-logout2]
 document.addEventListener('click',e=>{if(!e.target.closest('#acct'))$('#acct-menu').hidden=true});
 /* other players' characters + tabs */
 function sendRoster(){if(NET.role!=='host')return;const ids=liveCharIds(),chars=PDB.chars.filter(c=>ids.has(c.id));NET.players.forEach(p=>{if(p.account)p.conn.send({t:'roster',chars:chars.filter(c=>c.id!==p.charId)})})}
+function sendToOwner(c){NET.players.forEach(p=>{if(p.charId===c.id||(p.account&&c.owner&&p.account.id===c.owner))p.conn.send({t:'char',char:c})})}
 function sendOther(c,except){if(NET.role!=='host'||!liveCharIds().has(c.id))return;NET.players.forEach(p=>{if(p.account&&p!==except&&p.charId!==c.id)p.conn.send({t:'other',char:c})})}
 function refreshOther(){if(cur==='pchar'&&PC.view&&PC.c){const n=(NET.roster||[]).find(x=>x.id===PC.c.id);if(n&&n!==PC.c){PC.c=n;renderPC();renderPCText();$('#pc-name').value=n.name}}if(cur==='pchar'||cur==='pmap')renderCTabs();if(cur==='pworld')renderOthers()}
 function renderOthers(){const wrap=$('#pw-others-wrap');if(!wrap)return;const L=(NET.role==='player'&&PW&&NET.worldId===PW.id&&NET.account)?(NET.roster||[]):[];wrap.hidden=!L.length;
@@ -2263,7 +2264,7 @@ async function joinGame(code){code=String(code||'').trim().toLowerCase();if(!cod
   catch(e){$('#jn-msg').textContent=e.message||String(e);$('#jn-retry').hidden=false}}
 function playerMsg(m){if(!m||!m.t)return;
   if(m.t==='world'){const w=m.world;w.assets=w.assets||{};migrateWorld(w);const was=PW&&PW.id;PW=w;PREVIEW=false;NET.worldId=w.id;LS.set('wf-last',{code:NET.code,worldId:w.id});try{kv('readwrite','hosted:'+w.id,w)}catch(_){}
-    if(cur==='join'||cur==='home'||(cur==='pworld'&&was===w.id))show('pworld');else if(cur==='pchar'&&PC.c&&PC.c.worldId===w.id){renderPC();renderPCText()}netChip()}
+    if(cur==='join'||cur==='home'||(cur==='pworld'&&was===w.id))show('pworld');else if(cur==='pchar'&&PC.c&&PC.c.worldId===w.id){renderPC();renderPCText()}if(cur==='pchar'&&PC.c&&!PC.view&&PC.c.worldId===w.id&&NET.conn&&NET.account)NET.conn.send({t:'char',char:PC.c,claim:true});netChip()}
   if(m.t==='char'&&m.char)applyRemoteChar(m.char);
   if(m.t==='roll'&&m.e)addRoll(NET.worldId,m.e,false);
   if(m.t==='need-login'){LS.del('wf-sess:'+NET.code);if(PW)LS.del('wf-sess:w:'+PW.id);LS.del('wf-sess:last');NET.account=null;updAcct();showLogin()}
@@ -2283,7 +2284,7 @@ function applyRemoteChar(c){NET.applying=true;const ex=PDB.chars.find(x=>x.id===
 pcText.addEventListener('focusout',()=>setTimeout(()=>{if(NET.pendingPanel&&!pcText.contains(document.activeElement)){NET.pendingPanel=false;renderPCText()}},0));
 function netQueue(c){if(NET.applying||!NET.role)return;clearTimeout(NET.sendT);NET.sendT=setTimeout(()=>{
   if(NET.role==='player'&&NET.conn&&c.worldId===NET.worldId)NET.conn.send({t:'char',char:c});
-  if(NET.role==='host'){NET.players.forEach(p=>{if(p.charId===c.id)p.conn.send({t:'char',char:c})});sendOther(c)}},250)}
+  if(NET.role==='host'){sendToOwner(c);sendOther(c)}},250)}
 function netChip(){updAcct();let el=$('#netchip');if(!el){el=h('<button class="netchip" id="netchip"></button>');document.body.append(el);el.onclick=()=>{if(NET.role==='host'){W=DB.worlds.find(w=>w.id===NET.worldId)||W;show('gm')}else if(NET.role==='player'&&PW)show('pworld')}}
   const n=NET.players.size;el.hidden=!NET.role;el.className='netchip'+(NET.role==='player'&&!NET.conn?' off':'');
   el.innerHTML=NET.role==='host'?`<span class="livedot"></span>Hosting · ${n} player${n==1?'':'s'}`:NET.role==='player'?`<span class="livedot"></span>${NET.conn?'In the game':'Disconnected'}`:'';
@@ -2345,9 +2346,10 @@ function rollStat(d,s){const r=PW&&PW.rules;if(!r||!PC.c)return;if(PC.view){toas
 /* ================= GAME CONTROL (writer) ================= */
 const GM={sel:null,pending:false};
 function gmChars(){if(!W)return[];const live=NET.role==='host'&&NET.worldId===W.id?liveCharIds():new Set(),pl=[...NET.players.values()];
-  return PDB.chars.filter(c=>c.worldId===W.id).map(c=>({c,live:live.has(c.id),p:pl.find(p=>p.charId===c.id)})).sort((a,b)=>(b.live-a.live)||String(a.c.name).localeCompare(String(b.c.name)))}
+  const on=new Set(NET.role==='host'&&NET.worldId===W.id?pl.filter(p=>p.account).map(p=>p.account.id):[]);
+  return PDB.chars.filter(c=>c.worldId===W.id).map(c=>({c,live:live.has(c.id)||!!(c.owner&&on.has(c.owner)),p:pl.find(p=>p.charId===c.id)||pl.find(p=>p.account&&c.owner&&p.account.id===c.owner)})).sort((a,b)=>(b.live-a.live)||String(a.c.name).localeCompare(String(b.c.name)))}
 function gmCommit(c,note){c.updated=Date.now();try{kv('readwrite','player',PDB)}catch(_){}
-  if(NET.role==='host'&&NET.worldId===c.worldId){NET.players.forEach(p=>{if(p.charId===c.id)p.conn.send({t:'char',char:c})});sendOther(c)}
+  if(NET.role==='host'&&NET.worldId===c.worldId){sendToOwner(c);sendOther(c)}
   if(note){const L=chlogFor(c.worldId);L.unshift({id:uid(),t:Date.now(),cid:'gm',who:'Writer → '+c.name,items:[{l:note,note:1}]});if(L.length>300)L.length=300}
   renderGM()}
 const avHTML=(c,cls)=>{const av=charAvatar(c);return `<span class="cav${cls?' '+cls:''}"${av?` style="background-image:url(${av})"`:''}>${av?'':esc((c.name||'?').trim().charAt(0).toUpperCase())}</span>`};
@@ -2423,7 +2425,7 @@ window.addEventListener('blur',()=>{spaceDown=false;cStage.classList.remove('pan
 window.addEventListener('beforeunload',()=>{if(ME.map)makeThumb();flush()});
 
 /* ================= new version notice ================= */
-const BUILD='2026-12-09.6';
+const BUILD='2026-12-09.7';
 async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||$('#updbar'))return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD){const b=h('<div class="updbar" id="updbar" role="status">A new version of PollyMorph is out. <button class="btn sm pri">Reload now</button></div>');$('button',b).onclick=()=>location.reload();document.body.append(b)}}catch(e){}}
 setTimeout(checkUpdate,15000);setInterval(checkUpdate,90000);
