@@ -353,10 +353,13 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
 .lvplus{position:absolute;right:.25em;top:50%;transform:translateY(-50%);z-index:2;font:800 .5em/1 Inter,sans-serif;width:1.35em;height:1.35em;display:flex;align-items:center;justify-content:center;border-radius:50%;color:#04210d;background:radial-gradient(circle at 35% 30%,#e4ffc4,#3dff7a 45%,#18a840);box-shadow:0 0 .4em #3dff7a,0 0 .9em rgba(61,255,122,.6);pointer-events:none;animation:plusp 1.4s ease-in-out infinite}
 @keyframes plusp{50%{box-shadow:0 0 .7em #3dff7a,0 0 1.6em rgba(61,255,122,.8);transform:translateY(-50%) scale(1.12)}}
 #pc-stage .it.can-up{cursor:pointer;overflow:visible!important;animation:upglow 1.6s ease-in-out infinite}
-#pc-stage .it.can-up::after{content:'';position:absolute;inset:-.06em;border-radius:inherit;padding:.07em;background:linear-gradient(90deg,#28d35c,#d8ff5a,#3fd6ff,#a66bff,#28d35c) 0 0/4em 100% repeat-x;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none;animation:upflow 1.8s linear infinite}
+#pc-stage .it.can-up::after{content:'';position:absolute;inset:-.06em;border-radius:inherit;padding:.07em;background:linear-gradient(90deg,var(--g1,#28d35c),var(--g2,#3fd6ff),var(--g1,#28d35c)) 0 0/4em 100% repeat-x;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none;animation:upflow 1.8s linear infinite}
 #pc-stage .it.can-up:hover::after{padding:.11em}
 @keyframes upflow{to{background-position:4em 0}}
-@keyframes upglow{0%,100%{box-shadow:0 0 .25em rgba(61,255,122,.55),inset 0 0 .3em rgba(61,255,122,.25)}50%{box-shadow:0 0 .7em rgba(61,255,122,.9),0 0 1.4em rgba(63,214,255,.45),inset 0 0 .5em rgba(61,255,122,.4)}}
+@keyframes upglow{0%,100%{box-shadow:0 0 .25em color-mix(in srgb,var(--g1,#3dff7a) 60%,transparent),inset 0 0 .3em color-mix(in srgb,var(--g1,#3dff7a) 25%,transparent)}50%{box-shadow:0 0 .7em var(--g1,#3dff7a),0 0 1.4em color-mix(in srgb,var(--g2,#3fd6ff) 55%,transparent),inset 0 0 .5em color-mix(in srgb,var(--g1,#3dff7a) 40%,transparent)}}
+.gtx{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none}
+.tshadow .gtx{filter:drop-shadow(0 0 2px #000) drop-shadow(0 1px 1px #000)}
+.ncol{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ncol input[type=color]{width:52px;flex:none}.ncprev{font:700 22px/1.2 'Cinzel',serif;margin-left:6px}
 .rollpop.lvup{border-color:#3dff7a;box-shadow:0 0 18px rgba(61,255,122,.55)}.lvup .rpw{color:#3dff7a;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.lvup .rpt2{color:#3dff7a;font-size:24px;text-shadow:0 0 12px rgba(61,255,122,.8)}
 @media (prefers-reduced-motion:reduce){.lvplus,#pc-stage .it.can-up,#pc-stage .it.can-up::after{animation:none}}
 #pc-stage .it-group,#pc-stage .it-image,#pc-stage .it-orn,#pc-stage .it-shape,#pc-stage .it-text{pointer-events:none}#pc-stage .it-group>.it{pointer-events:auto}
@@ -978,7 +981,7 @@ function bindShort(r,key){if(!r)return'';const p=key.split(':'),d=(r.disciplines
 function applyRules(world,t,rp){const r=world&&world.rules;if(!r)return;const o=rcalc(r,rp||{}),bx=[];t.items.forEach(g=>g.boxes&&g.boxes.forEach(b=>{if(b.bind)bx.push(b)}));
   const has=new Set(bx.map(b=>b.bind)),base=k=>{const p=k.split(':');return p[0]==='st'?p.slice(0,3).join(':'):p.slice(0,2).join(':')};
   bx.forEach(b=>{const bv=bindVal(r,o,rp||{},b.bind),p=b.bind.split(':'),bs=base(b.bind);b.value=bv.v;b._glow=!!bv.glow;b._up=!!bv.up;
-    b._plus=!!bv.up&&(p[0]==='st'?(p[3]==='L'||(p[3]==='P'&&!has.has(bs+':L'))):p[0]==='res'?(p[2]==='sp'||(p[2]==='max'&&!has.has(bs+':sp'))):false)})}
+    b._plus=false;b._up=!!bv.up&&(p[0]==='st'?p[3]==='L':p[0]==='res'?p[2]==='sp':false)})}
 function ruleImg(world,ri){const r=world&&world.rules;if(!r||!ri)return null;const L=ri.kind==='res'?r.resources:r.disciplines,x=(L||[]).find(q=>q.id===ri.id);return x&&x.img?world.assets[x.img]:null}
 let RENDER_HINT=null;
 function fitTexts(root){$$('.it-num .nval',root).forEach(el=>{const sp=el.firstElementChild;if(!sp)return;el.style.fontSize='';const cw=el.clientWidth,ch=el.clientHeight,sw=sp.offsetWidth,sh=sp.offsetHeight;if(!sw||!cw||!ch)return;const k=Math.min(1,cw*.9/sw,ch*.92/sh);if(k<1)el.style.fontSize=(1.3*k).toFixed(3)+'em'});
@@ -990,11 +993,11 @@ function boxHTML(b){const num=b.kind==='number';
     if(b.style==='bar'&&hasMax){const lo=nn(b.min)?+b.min:0,pct=+b.max>lo?clamp((v-lo)/(+b.max-lo)*100,0,100):0;bar=`<div class="nbar" style="background:${hexA(b.color,.15)}"><i style="width:${pct}%;background:${b.barColor}"></i></div>`}
     const hint=RENDER_HINT&&b.bind?`<span class="bhint">${esc(bindShort(RENDER_HINT,b.bind))}</span>`:'';
     const shown=hint||(b.blankZero&&!v&&!b._plus?'':esc(fmtNum(b,v)));
-    inner=`<div class="nval" style="justify-content:${JC[b.align]||'center'}">${shown||b.style==='bar'?`<span class="nv">${shown}${b.style==='bar'&&hasMax?`<small>/ ${esc(String(b.max))}</small>`:''}</span>`:''}</div>${bar}`}
+    inner=`<div class="nval" style="justify-content:${JC[b.align]||'center'}">${shown||b.style==='bar'?`<span class="nv${b.grad?' gtx':''}">${shown}${b.style==='bar'&&hasMax?`<small>/ ${esc(String(b.max))}</small>`:''}</span>`:''}</div>${bar}`}
   else if(b.kind==='picture')inner=b.img?`<div class="bpic" style="background-image:url(${b.img});background-size:${b.fit||'cover'}"></div>`:`<div class="bpic empty"><span>${esc(b.label||'Picture')}</span></div>`;
-  else inner=`<div class="btext"${b.pitch>0?` style="line-height:${b.pitch}px"`:''}>${esc(b.text)}</div>`;
+  else inner=`<div class="btext${b.grad?' gtx':''}"${b.pitch>0?` style="line-height:${b.pitch}px"`:''}>${esc(b.text)}</div>`;
   if(b._plus)inner+='<span class="lvplus" title="Level up: click to add a point">+</span>';
-  return `<div data-id="${b.id}"${b.bind?` data-bind="${b.bind}"`:''} class="it it-box${num?' it-num':''}${num&&!b.showLabel?' nolab':''}${b.valign==='middle'?' vmid':''}${b.fitText?' fit':''}${b.kind==='picture'?' it-pic':''}${b.pitch>0?' ruled':''}${b.locked?' locked':''}${b._plus||b._up?' can-up':''}${b._glow?' glow':''}${b.shadow?' tshadow':''}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;background:${hexA(b.bg,b.bgOpacity)};border:${b.borderW}px solid ${b.borderColor};border-radius:${b.radius}px;color:${b.color};font-family:${fontCSS(b.font)};font-size:${b.size}px;text-align:${b.align};font-weight:${b.bold?700:400};font-style:${b.italic?'italic':'normal'}">${lab}${inner}</div>`}
+  return `<div data-id="${b.id}"${b.bind?` data-bind="${b.bind}"`:''} class="it it-box${num?' it-num':''}${num&&!b.showLabel?' nolab':''}${b.valign==='middle'?' vmid':''}${b.fitText?' fit':''}${b.kind==='picture'?' it-pic':''}${b.pitch>0?' ruled':''}${b.locked?' locked':''}${b._plus||b._up?' can-up':''}${b._glow?' glow':''}${b.shadow?' tshadow':''}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;background:${hexA(b.bg,b.bgOpacity)};border:${b.borderW}px solid ${b.borderColor};border-radius:${b.radius}px;color:${b.color};font-family:${fontCSS(b.font)};font-size:${b.size}px;text-align:${b.align};font-weight:${b.bold?700:400};font-style:${b.italic?'italic':'normal'}${b.grad?`;--g1:${b.grad[0]};--g2:${b.grad[1]}`:''}">${lab}${inner}</div>`}
 function itemHTML(world,it){const lk=it.locked?' locked':'';
   if(it.type==='text'){const st=`left:${it.x}px;top:${it.y}px;${it.auto?'':`width:${it.w}px;height:${it.h}px;`}transform:rotate(${it.rot||0}deg);opacity:${it.opacity??1};font-family:${fontCSS(it.font)};font-size:${it.size}px;color:${it.color};text-align:${it.align};font-weight:${it.bold?700:400};font-style:${it.italic?'italic':'normal'};line-height:${it.lh||1.2};letter-spacing:${it.ls||0}em;white-space:${it.auto?'pre':'pre-wrap'};${it.strokeW?`-webkit-text-stroke:${it.strokeW*2}px ${it.strokeColor};paint-order:stroke fill;`:''}${it.shadow?'text-shadow:0 2px 6px rgba(0,0,0,.55);':''}`;
     return `<div data-id="${it.id}" class="it it-text${lk}" style="${st}"><div class="ttext">${it.text?esc(it.text):'&#8203;'}</div></div>`}
@@ -1858,7 +1861,8 @@ $('#pw-back').onclick=()=>show(PREVIEW?'world':'home');
 const mineFilter=c=>!(NET.role==='player'&&NET.account&&NET.worldId===c.worldId)||!c.owner||c.owner===NET.account.id;
 const myChars=()=>PDB.chars.filter(c=>c.worldId===PW.id&&mineFilter(c));
 const baseTpl=c=>PW.templates.find(x=>x.id===c.tplId)||c.snap;
-function charTpl(c){const o=JSON.parse(JSON.stringify(baseTpl(c)));o.items.forEach(i=>i.boxes&&i.boxes.forEach(b=>{const v=c.values[b.id];if(v==null)return;if(b.kind==='number')b.value=+v;else if(b.kind==='picture')b.img=v;else b.text=v}));if(c.choices)o.choices=Object.assign({},o.choices,c.choices);applyRules(PW,o,c.rp);return o}
+function charTpl(c){const o=JSON.parse(JSON.stringify(baseTpl(c)));o.items.forEach(i=>i.boxes&&i.boxes.forEach(b=>{const v=c.values[b.id];if(v==null)return;if(b.kind==='number')b.value=+v;else if(b.kind==='picture')b.img=v;else b.text=v}));if(c.choices)o.choices=Object.assign({},o.choices,c.choices);applyRules(PW,o,c.rp);const cc=c.colors;if(cc&&cc[0])o.items.forEach(i=>i.boxes&&i.boxes.forEach(b=>{if(b.kind!=='picture')b.grad=[cc[0],cc[1]||cc[0]]}));return o}
+const colHTML=()=>{const cc=(PC.c&&PC.c.colors)||['#3fd6ff','#a66bff'];return `<div class="sec"><h4>Text colours</h4><div class="ncol"><input type="color" data-pcol="0" value="${cc[0]}" aria-label="First text colour"><input type="color" data-pcol="1" value="${cc[1]||cc[0]}" aria-label="Second text colour"><span class="ncprev gtx" style="--g1:${cc[0]};--g2:${cc[1]||cc[0]}">${esc(PC.c?PC.c.name:'')}</span></div><p class="tip" style="margin:4px 0 0">Everything written on your card uses these two colours, and so does the glow when you can level up.</p></div>`};
 function renderPWorld(){const ch=myChars();
   $('#pw-chars').innerHTML=ch.length?ch.map(c=>`<article class="tile" data-id="${c.id}"><div class="thumb" data-act="open">${cardThumb(charTpl(c),184,PW)}</div><div class="tbody"><h3>${esc(c.name)}</h3><p>${esc(baseTpl(c).name)}</p></div><div class="tacts"><button class="btn pri sm" data-act="open">Open</button><button class="btn sm" data-act="export">Export</button><button class="btn sm ghost" data-act="del">Delete</button></div></article>`).join('')
     :`<div class="empty">${PW.templates.length?'You have no characters in this world yet. Make one from a card.':"The Writer hasn't added any cards to this world yet."}</div>`;
@@ -1870,11 +1874,13 @@ $('#pw-chars').addEventListener('click',e=>{const a=e.target.closest('[data-act]
   if(a.dataset.act==='del')confirmBox('Delete character?',`Delete “${c.name}”? This can't be undone.`,'Delete',()=>{PDB.chars=PDB.chars.filter(x=>x!==c);psave();renderPWorld()})});
 $('#pw-maps').addEventListener('click',e=>{const a=e.target.closest('[data-act]'),t=e.target.closest('.tile');if(!a||!t)return;PM.map=PW.maps.find(x=>x.id===t.dataset.id);show('pmap')});
 function newCharDialog(after){const m=modal('New character',`<label class="lbl">Character name</label><input type="text" id="nc-name" value="">
+  <label class="lbl">Your two text colours (everything you write on your card uses them)</label><div class="ncol"><input type="color" id="nc-c1" value="#3fd6ff" aria-label="First text colour"><input type="color" id="nc-c2" value="#a66bff" aria-label="Second text colour"><span class="ncprev gtx" id="nc-prev" style="--g1:#3fd6ff;--g2:#a66bff">Your writing looks like this</span></div>
   <label class="lbl">Choose a card</label><div class="sizes">${PW.templates.map((t,i)=>`<div class="size${i?'':' on'}" data-id="${t.id}" tabindex="0"><div style="position:relative;width:120px;height:140px">${cardThumb(t,120,PW)}</div><b>${esc(t.name)}</b></div>`).join('')}</div>`,
   [{label:'Cancel'},{label:'Create character',cls:'pri',act:mm=>{const id=$('.size.on',mm).dataset.id,t=PW.templates.find(x=>x.id===id),name=$('#nc-name',mm).value.trim()||'New hero';
-    const c={id:uid(),worldId:PW.id,tplId:id,name,values:{},snap:JSON.parse(JSON.stringify(t)),created:Date.now()};if(NET.role==='player'&&NET.account&&NET.worldId===PW.id){c.owner=NET.account.id;c.ownerName=NET.account.name}
+    const c={id:uid(),worldId:PW.id,tplId:id,name,values:{},snap:JSON.parse(JSON.stringify(t)),created:Date.now(),colors:[$('#nc-c1',mm).value,$('#nc-c2',mm).value]};if(NET.role==='player'&&NET.account&&NET.worldId===PW.id){c.owner=NET.account.id;c.ownerName=NET.account.name}
     t.items.forEach(i=>i.boxes&&i.boxes.forEach(b=>{if(/^(character )?name$/i.test(b.label.trim())&&!b.text)c.values[b.id]=name}));
     PDB.chars.push(c);psave();(after||openChar)(c)}}]);
+  m.addEventListener('input',e=>{if(/^nc-c/.test(e.target.id)){const pv=$('#nc-prev',m);pv.style.setProperty('--g1',$('#nc-c1',m).value);pv.style.setProperty('--g2',$('#nc-c2',m).value)}});
   $$('.size',m).forEach(s=>{const p=()=>$$('.size',m).forEach(x=>x.classList.toggle('on',x===s));s.onclick=p;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p()}}})};
 $('#pw-newchar').onclick=()=>{PC.gm=false;PC.back='pworld';newCharDialog()};
 $('#pw-impchar').onclick=()=>importChar(PW,renderPWorld);
@@ -1898,7 +1904,7 @@ function fitPC(){const t=baseTpl(PC.c);fitView(PC,pcStage,t.w,t.h,applyPC,innerW
 const rowsFor=t=>Math.min(8,Math.max(1,(String(t).match(/\n/g)||[]).length+1));
 const pAcc={get:id=>{const v=PC.c.values[id];if(v!=null&&v!==''&&!isNaN(+v))return +v;const b=findBoxIn(baseTpl(PC.c),id);return b?(+b.value||0):0},set:(id,v)=>{PC.c.values[id]=v}};
 function renderPCText(){const t=charTpl(PC.c),gs=t.items.filter(i=>i.type==='group'&&i.boxes.some(b=>!b.bind)).map(g=>Object.assign({},g,{boxes:g.boxes.filter(b=>!b.bind)})),cs=choiceSets(t);
-  pcText.innerHTML=rpHTML()+(Object.keys(cs).length?`<div class="sec"><h4>Choices</h4>${Object.entries(cs).map(([set,opts])=>`<label class="f"><span>${esc(set)}</span><select data-pchoice="${esc(set)}">${opts.map(o=>`<option${o===choiceOf(t,set)?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`).join('')}</div>`:'')+
+  pcText.innerHTML=colHTML()+rpHTML()+(Object.keys(cs).length?`<div class="sec"><h4>Choices</h4>${Object.entries(cs).map(([set,opts])=>`<label class="f"><span>${esc(set)}</span><select data-pchoice="${esc(set)}">${opts.map(o=>`<option${o===choiceOf(t,set)?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`).join('')}</div>`:'')+
   (gs.length?gs.map(g=>`<div class="sec"><h4>${esc(g.name)}</h4>${g.boxes.map(b=>b.kind==='picture'
     ?`<div class="ptb" data-bid="${b.id}"><label>${esc(b.label)}</label><div class="btns" style="margin:0"><button class="btn sm pri" data-ppic="${b.id}">${PC.c.values[b.id]?'Change picture':'Choose a picture'}</button>${PC.c.values[b.id]?`<button class="btn sm ghost" data-ppicx="${b.id}">Remove</button>`:''}</div></div>`
     :b.kind==='number'
@@ -1911,6 +1917,7 @@ function refreshPNums(except){$$('[data-pnum]',pcText).forEach(x=>{if(x!==except
 function pMark(id){PC.sel=id;$$('.ptb',pcText).forEach(p=>p.classList.toggle('on',p.dataset.bid===id));renderPC()}
 pcText.addEventListener('focusin',e=>{const id=e.target.dataset.id||e.target.dataset.pnum;if(id)pMark(id)});
 pcText.addEventListener('input',e=>{const t=e.target;if(!canEdit())return;
+  if(t.dataset.pcol!=null){const cc=PC.c.colors=(PC.c.colors||['#3fd6ff','#a66bff']).slice();cc[+t.dataset.pcol]=t.value;const pv=$('.ncprev',pcText);if(pv){pv.style.setProperty('--g1',cc[0]);pv.style.setProperty('--g2',cc[1])}renderPC();psave();return}
   if(t.dataset.pchoice!=null){PC.c.choices=Object.assign({},PC.c.choices,{[t.dataset.pchoice]:t.value});renderPC();psave();return}
   if(t.dataset.pnum){const v=parseFloat(t.value);if(isNaN(v))return;changeNum(baseTpl(PC.c),pAcc,t.dataset.pnum,v);renderPC();refreshPNums(t);psave();return}
   const id=t.dataset.id;if(!id)return;PC.c.values[id]=t.value;t.rows=rowsFor(t.value);renderPC();psave()});
@@ -2178,9 +2185,9 @@ function showLogin(){if(cur!=='join')show('join');$('#jn-code').textContent=NET.
 function sendLogin(create){const name=$('#jn-name').value.trim(),pin=$('#jn-pin').value.trim();if(!name||!/^\d{4,8}$/.test(pin)){$('#jn-err').textContent='Enter your name and a PIN of 4 to 8 digits.';return}if(!NET.conn){$('#jn-err').textContent='Not connected to the game.';return}$('#jn-err').textContent='Checking…';NET.conn.send({t:'login',name,pin,create})}
 $('#jn-login').addEventListener('submit',e=>{e.preventDefault();sendLogin(false)});$('#jn-create').onclick=()=>sendLogin(true);
 $('#pw-live').addEventListener('click',e=>{if(e.target.closest('[data-logout]'))doLogout()});
-function helloMsg(code,wid){const s=LS.get('wf-sess:'+code,null)||(wid?LS.get('wf-sess:w:'+wid,null):null);return s&&s.token?{t:'hello',v:2,acc:s.acc,token:s.token}:{t:'hello',v:2}}
-function doLogout(){const wid=NET.worldId||(PW&&PW.id),s=LS.get('wf-sess:'+NET.code,null)||LS.get('wf-sess:w:'+wid,null);if(NET.conn)NET.conn.send({t:'logout',token:s&&s.token});LS.del('wf-sess:'+NET.code);LS.del('wf-sess:w:'+wid);LS.del('wf-last');NET.account=null;NET.roster=[];NET.edit=false;updAcct();toast('Logged out');if(NET.conn)showLogin();else show('home')}
-function updAcct(){const sv=!NET.role&&PW&&!PREVIEW&&['pworld','pchar','pmap'].includes(cur)?LS.get('wf-sess:w:'+PW.id,null):null,a=(NET.role==='player'&&NET.account)||(sv&&sv.name?{id:sv.acc,name:sv.name}:null),el=$('#acct');if(!el)return;el.hidden=!a;document.body.classList.toggle('hasacct',!!a);if(!a){$('#acct-menu').hidden=true;return}
+function helloMsg(code,wid){const s=LS.get('wf-sess:'+code,null)||(wid?LS.get('wf-sess:w:'+wid,null):null)||LS.get('wf-sess:last',null);return s&&s.token?{t:'hello',v:2,acc:s.acc,token:s.token}:{t:'hello',v:2}}
+function doLogout(){const wid=NET.worldId||(PW&&PW.id),s=LS.get('wf-sess:'+NET.code,null)||LS.get('wf-sess:w:'+wid,null);if(NET.conn)NET.conn.send({t:'logout',token:s&&s.token});LS.del('wf-sess:'+NET.code);LS.del('wf-sess:w:'+wid);LS.del('wf-last');LS.del('wf-sess:last');NET.account=null;NET.roster=[];NET.edit=false;updAcct();toast('Logged out');if(NET.conn)showLogin();else show('home')}
+function updAcct(){const sv=!NET.role&&PW&&!PREVIEW&&['pworld','pchar','pmap'].includes(cur)?(LS.get('wf-sess:w:'+PW.id,null)||LS.get('wf-sess:last',null)):null,a=(NET.role==='player'&&NET.account)||(sv&&sv.name?{id:sv.acc,name:sv.name}:null),el=$('#acct');if(!el)return;el.hidden=!a;document.body.classList.toggle('hasacct',!!a);if(!a){$('#acct-menu').hidden=true;return}
   const ini=esc((a.name||'?').trim().charAt(0).toUpperCase()),ch=PW&&PDB.chars.find(c=>c.owner===a.id&&charAvatar(c)),av=ch?charAvatar(ch):null,btn=$('#acct-btn');
   btn.style.backgroundImage=av?`url(${av})`:'';btn.textContent=av?'':(a.name||'?').trim().charAt(0).toUpperCase();btn.title='Your account: '+a.name;
   $('#acct-menu').innerHTML=`<div class="acctn"><span class="cav"${av?` style="background-image:url(${av})"`:''}>${av?'':ini}</span><div><b>${esc(a.name)}</b><small>${NET.conn?'<span class="livedot"></span>In the game':'Logged in · waiting for the writer to host'}</small></div></div><p class="tip" style="margin:4px 0 10px">You stay logged in on this device, so you will not need your PIN next time. Log out if other people use this device.</p><button class="btn sm danger" data-logout2 style="width:100%;justify-content:center">Log out</button>`}
@@ -2205,7 +2212,7 @@ async function ajTick(){if(AJ.busy||NET.role)return;
     conn.onClose(()=>{if(NET.conn===conn){NET.conn=null;netChip();toast('Disconnected from the game')}});conn.send(helloMsg(code,PW.id));netChip();toast('The writer is hosting this world: joining the game…')}
   catch(e){}finally{AJ.busy=false}}
 setInterval(ajTick,10000);
-async function resumePlayer(){if(location.hash||cur!=='home')return;const l=LS.get('wf-last',null);if(!l||!l.worldId)return;if(!(LS.get('wf-sess:w:'+l.worldId,null)||LS.get('wf-sess:'+l.code,null)))return;
+async function resumePlayer(){if(location.hash||cur!=='home')return;const l=LS.get('wf-last',null);if(!l||!l.worldId)return;if(!(LS.get('wf-sess:w:'+l.worldId,null)||LS.get('wf-sess:'+l.code,null)||LS.get('wf-sess:last',null)))return;
   let w=null;try{w=await kv('readonly','hosted:'+l.worldId)}catch(_){}
   if(!w){const idx=await fetchJSON('worlds/index.json'),en=Array.isArray(idx)&&idx.find(e=>e.id===l.worldId);if(en)w=await fetchJSON(en.file)}
   if(!w||!Array.isArray(w.templates)||cur!=='home'||NET.role)return;w.assets=w.assets||{};migrateWorld(w);PW=w;PREVIEW=false;show('pworld');ajTick()}
@@ -2259,8 +2266,8 @@ function playerMsg(m){if(!m||!m.t)return;
     if(cur==='join'||cur==='home'||(cur==='pworld'&&was===w.id))show('pworld');else if(cur==='pchar'&&PC.c&&PC.c.worldId===w.id){renderPC();renderPCText()}netChip()}
   if(m.t==='char'&&m.char)applyRemoteChar(m.char);
   if(m.t==='roll'&&m.e)addRoll(NET.worldId,m.e,false);
-  if(m.t==='need-login'){LS.del('wf-sess:'+NET.code);if(PW)LS.del('wf-sess:w:'+PW.id);NET.account=null;updAcct();showLogin()}
-  if(m.t==='auth'){if(!m.ok){$('#jn-err').textContent=m.msg||'Could not log in';return}NET.account=m.account;LS.set('wf-lastname',m.account.name);if(m.token){const sv={acc:m.account.id,token:m.token,name:m.account.name};LS.set('wf-sess:'+NET.code,sv);if(m.wid)LS.set('wf-sess:w:'+m.wid,sv)}updAcct();(m.chars||[]).forEach(c=>{const i=PDB.chars.findIndex(x=>x.id===c.id);if(i>=0){const o=PDB.chars[i];Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,c)}else PDB.chars.push(c)});if(cur==='pchar'&&PC.c&&!PC.view){renderPC();renderPCText()}try{kv('readwrite','player',PDB)}catch(_){}$('#jn-login').hidden=true;$('#jn-pin').value='';$('#jn-msg').textContent=`Logged in as ${m.account.name}. Loading the world…`;toast('Welcome, '+m.account.name)}
+  if(m.t==='need-login'){LS.del('wf-sess:'+NET.code);if(PW)LS.del('wf-sess:w:'+PW.id);LS.del('wf-sess:last');NET.account=null;updAcct();showLogin()}
+  if(m.t==='auth'){if(!m.ok){$('#jn-err').textContent=m.msg||'Could not log in';return}NET.account=m.account;LS.set('wf-lastname',m.account.name);if(m.token){const sv={acc:m.account.id,token:m.token,name:m.account.name};LS.set('wf-sess:'+NET.code,sv);if(m.wid)LS.set('wf-sess:w:'+m.wid,sv);LS.set('wf-sess:last',sv)}updAcct();(m.chars||[]).forEach(c=>{const i=PDB.chars.findIndex(x=>x.id===c.id);if(i>=0){const o=PDB.chars[i];Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,c)}else PDB.chars.push(c)});if(cur==='pchar'&&PC.c&&!PC.view){renderPC();renderPCText()}try{kv('readwrite','player',PDB)}catch(_){}$('#jn-login').hidden=true;$('#jn-pin').value='';$('#jn-msg').textContent=`Logged in as ${m.account.name}. Loading the world…`;toast('Welcome, '+m.account.name)}
   if(m.t==='roster'){NET.roster=(m.chars||[]).filter(c=>!(NET.account&&c.owner===NET.account.id));refreshOther()}
   if(m.t==='other'&&m.char&&!(NET.account&&m.char.owner===NET.account.id)){NET.roster=NET.roster||[];const i=NET.roster.findIndex(x=>x.id===m.char.id);if(i>=0)NET.roster[i]=m.char;else NET.roster.push(m.char);refreshOther()}
   if(m.t==='perm'){const was=NET.edit;NET.edit=!!m.edit;if(was!==NET.edit)toast(NET.edit?'The writer gave you editing: you can change your character':'Editing is off: your character is view only');if(cur==='pchar')renderPCText();netChip()}
@@ -2416,7 +2423,7 @@ window.addEventListener('blur',()=>{spaceDown=false;cStage.classList.remove('pan
 window.addEventListener('beforeunload',()=>{if(ME.map)makeThumb();flush()});
 
 /* ================= new version notice ================= */
-const BUILD='2026-12-09.5';
+const BUILD='2026-12-09.6';
 async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||$('#updbar'))return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD){const b=h('<div class="updbar" id="updbar" role="status">A new version of PollyMorph is out. <button class="btn sm pri">Reload now</button></div>');$('button',b).onclick=()=>location.reload();document.body.append(b)}}catch(e){}}
 setTimeout(checkUpdate,15000);setInterval(checkUpdate,90000);
