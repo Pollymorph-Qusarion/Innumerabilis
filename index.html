@@ -442,6 +442,7 @@ body.hasback .bar{padding-left:54px}body.hasback .scroll-screen{padding-top:48px
 .acctbtn:hover{box-shadow:0 0 0 2px var(--acc),0 4px 12px rgba(0,0,0,.5)}
 .acctmenu{position:absolute;right:0;top:42px;width:260px;background:rgba(8,12,24,.98);border:1px solid var(--acc);padding:12px;box-shadow:0 14px 36px rgba(0,0,0,.6);clip-path:var(--cut)}
 .acctn{display:flex;gap:10px;align-items:center;margin-bottom:6px}.acctn b{display:block;font-size:15px}.acctn small{color:var(--mute);font-size:12px}
+.updbar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:300;background:rgba(8,20,12,.97);border:1px solid #28d35c;color:#bfffd2;padding:8px 12px;display:flex;gap:10px;align-items:center;clip-path:var(--cut);box-shadow:0 10px 30px rgba(0,0,0,.6)}
 body.hasacct .bar{padding-right:54px}body.hasacct .scroll-screen{padding-top:48px}
 .chlog .dl{border-left-color:#3fd6ff}.chi{font-size:13px;margin-top:3px}.chi b{color:#3dff7a;font-weight:600}
 .ctabs{display:flex;gap:5px;align-items:center;padding:5px 10px;background:#070a15;border-bottom:1px solid #5d2700;overflow-x:auto;position:relative;z-index:19;flex:none}.ctabs:empty{display:none}
@@ -2120,9 +2121,9 @@ const codeFor=id=>{let a=2166136261,b=5381;for(const ch of String(id)){const c=c
 const randCode=()=>Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
 const joinLink=code=>location.origin+location.pathname+'#join-'+code;
 /* host */
-async function startHosting(rnd){if(NET.role)return;flush();const code=rnd?randCode():codeFor(W.id);$('#wd-host').hidden=false;$('#wd-host').innerHTML='<p class="muted">Starting the game…</p>';
+async function startHosting(n){n=typeof n==='number'?n:0;if(NET.role)return;flush();const code=n>=6?randCode():codeFor(W.id);$('#wd-host').hidden=false;$('#wd-host').innerHTML=`<p class="muted">${n&&n<6?'Waiting for your previous game to close…':'Starting the game…'}</p>`;
   try{NET.host=await TRANSPORT().host(code,onPlayerConn,e=>toast('Connection problem: '+(e.type||e.message)))}
-  catch(e){if(e.taken)return startHosting(true);$('#wd-host').innerHTML=`<p class="muted">Couldn't start the game: ${esc(e.message)}. Hosting works on your GitHub Pages site, not inside the Claude preview.</p>`;return}
+  catch(e){if(e.taken){if(n<6)await new Promise(r=>setTimeout(r,3000));return startHosting(n+1)}$('#wd-host').innerHTML=`<p class="muted">Couldn't start the game: ${esc(e.message)}. Hosting works on your GitHub Pages site, not inside the Claude preview.</p>`;return}
   Object.assign(NET,{role:'host',code,worldId:W.id,world:W});renderHostBar();netChip();toast('Game is live. Share the link with your players.')}
 function stopHosting(){NET.players.forEach(p=>{p.conn.send({t:'bye'})});setTimeout(()=>{try{NET.host&&NET.host.stop()}catch(_){}},150);NET.players.clear();Object.assign(NET,{role:null,host:null,code:null,world:null});renderHostBar();netChip();toast('Game stopped')}
 function onPlayerConn(conn){const pl={conn,name:'Player',charId:null,edit:false};NET.players.set(conn.id,pl);
@@ -2148,7 +2149,7 @@ function renderHostBar(){const el=$('#wd-host');if(!el)return;const live=NET.rol
   if(!live){el.hidden=!(NET.role==='host');if(NET.role==='host')el.innerHTML=`<p>A game is live in another world.</p>`;$('#wd-hostbtn')&&($('#wd-hostbtn').hidden=NET.role==='host');if(!el.hidden)return;el.innerHTML='';renderWdCharsSafe();return}
   $('#wd-hostbtn').hidden=true;el.hidden=false;const L=[...NET.players.values()];
   el.innerHTML=`<div class="hostbox"><div class="hostrow"><span class="livedot"></span><b class="hostt">Game is live</b><span class="muted">Code</span><code class="hcode">${NET.code}</code><input type="text" readonly value="${esc(joinLink(NET.code))}" class="hlink" aria-label="Link for players"><button class="btn sm pri" data-go="gm">Open game control</button><button class="btn sm" data-hcopy>Copy link</button><button class="btn sm" data-hsend>Send latest card and rules</button><button class="btn sm ghost" data-hstop>Stop game</button></div>
-    <p class="tip" style="margin:6px 0 10px">Players open the link (or enter the code on the players' page), then pick their character. They can look at it and roll dice; click Allow editing to let a player change their card. Every change shows in Player changes below. Keep this tab open while you play.</p>
+    <p class="tip" style="margin:6px 0 10px">Players who already have this world open join by themselves within about 10 seconds; others open the link or enter the code. They can look at it and roll dice; click Allow editing to let a player change their card. Every change shows in Player changes below. Keep this tab open while you play.</p>
     <div class="hplayers">${L.length?L.map(p=>{const c=p.charId&&PDB.chars.find(x=>x.id===p.charId);return `<div class="hpl"><span class="livedot"></span><b>${esc(p.account?p.account.name:'Someone')}</b><span class="muted">${!p.account?(p.v>=2?'logging in…':'has an old version of the page open: ask them to refresh it (Ctrl+Shift+R)'):c?'playing '+esc(c.name):'choosing a character…'}</span>${p.account?`<button class="btn sm${p.edit?' on':''}" data-hedit="${esc(p.conn.id)}" title="${p.edit?'Click to make their character view only':'Let this player change their character'}">${p.edit?'Editing allowed':'Allow editing'}</button>`:''}${c?`<button class="btn sm pri" data-hopen="${c.id}">Open ${esc(c.name)}'s card</button>`:''}</div>`}).join(''):'<p class="muted">No players connected yet.</p>'}</div></div>`;
   renderWdCharsSafe();if(cur==='pchar'||cur==='pmap')renderCTabs();if(cur==='world')renderAccounts();if(cur==='gm')renderGM()}
 function renderWdCharsSafe(){if(cur==='world'&&typeof renderWdChars==='function')renderWdChars()}
@@ -2195,7 +2196,7 @@ function renderOthers(){const wrap=$('#pw-others-wrap');if(!wrap)return;const L=
 $('#pw-others').addEventListener('click',e=>{if(!e.target.closest('[data-oview]'))return;const t=e.target.closest('.tile'),c=t&&(NET.roster||[]).find(x=>x.id===t.dataset.id);if(c)openOther(c)});
 /* join automatically when the writer starts hosting the world a player has open */
 const AJ={busy:false};
-setInterval(async()=>{if(AJ.busy||NET.role||document.hidden)return;
+setInterval(async()=>{if(AJ.busy||NET.role)return;
   if(cur==='join'){const code=$('#jn-code').textContent;if(code&&!$('#jn-retry').hidden){AJ.busy=true;try{await joinGame(code)}finally{AJ.busy=false}}return}
   if(PREVIEW||!PW||!['pworld','pchar','pmap'].includes(cur))return;
   AJ.busy=true;const code=codeFor(PW.id);
@@ -2277,7 +2278,7 @@ function netChip(){updAcct();let el=$('#netchip');if(!el){el=h('<button class="n
   const b=$('#pw-live');if(b){b.hidden=!(NET.role==='player'&&PW&&PW.id===NET.worldId);b.textContent=NET.conn?`Connected to the game (code ${NET.code}). The writer can see and change your character live.${NET.edit?' You can edit your character.':' Your character is view only until the writer gives you editing.'}`:'Disconnected from the game. Your changes are saved here and sent when you join again.';if(NET.account&&NET.conn&&!b.hidden)b.insertAdjacentHTML('beforeend',` <button class="linkbtn" data-logout>Log out (${esc(NET.account.name)})</button>`)}}
 $('#jn-retry').onclick=()=>joinGame($('#jn-code').textContent);
 $('#h-join').addEventListener('submit',e=>{e.preventDefault();const v=$('#h-code').value.trim();if(v)location.hash='join-'+v.toLowerCase()});
-$('#wd-hostbtn').onclick=startHosting;
+$('#wd-hostbtn').onclick=()=>startHosting(0);
 $('#wd-host').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.hcopy!=null){navigator.clipboard.writeText(joinLink(NET.code)).then(()=>toast('Link copied'),()=>{$('.hlink').select();toast('Select the link and copy it')})}
   if(t.dataset.hsend!=null)sendWorldToPlayers();
@@ -2409,6 +2410,11 @@ document.addEventListener('keyup',e=>{if(e.key===' '){spaceDown=false;cStage.cla
 window.addEventListener('blur',()=>{spaceDown=false;cStage.classList.remove('pan');mStage.classList.remove('pan')});
 window.addEventListener('beforeunload',()=>{if(ME.map)makeThumb();flush()});
 
+/* ================= new version notice ================= */
+const BUILD='2026-12-09.4';
+async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||$('#updbar'))return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([^']+)'/);
+  if(m&&m[1]!==BUILD){const b=h('<div class="updbar" id="updbar" role="status">A new version of PollyMorph is out. <button class="btn sm pri">Reload now</button></div>');$('button',b).onclick=()=>location.reload();document.body.append(b)}}catch(e){}}
+setTimeout(checkUpdate,15000);setInterval(checkUpdate,90000);
 /* ================= boot ================= */
 (async()=>{try{const d=await kv('readonly','db');if(d&&Array.isArray(d.worlds)){DB=d;DB.worlds.forEach(migrateWorld)}}catch(e){setStatus('Browser storage unavailable: export your world to keep it')}
   try{const d=await kv('readonly','player');if(d&&Array.isArray(d.chars))PDB=d}catch(e){}
