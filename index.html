@@ -360,6 +360,10 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
 .gtx{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none}
 .tshadow .gtx{filter:drop-shadow(0 0 2px #000) drop-shadow(0 1px 1px #000)}
 .ncol{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ncol input[type=color]{width:52px;flex:none}.ncprev{font:700 22px/1.2 'Cinzel',serif;margin-left:6px}
+.dv.crit{font-size:1.4em;text-shadow:0 0 8px rgba(61,255,122,.8)}.dv.fumble{text-shadow:0 0 8px rgba(255,74,58,.7)}
+.dtot.nat20,.rpt2.nat20{color:#3dff7a!important;text-shadow:0 0 12px rgba(61,255,122,.85)}.dtot.nat1,.rpt2.nat1{color:#ff4a3a!important;text-shadow:0 0 12px rgba(255,74,58,.75)}
+.dmul{color:#3dff7a}.dnat20{color:#3dff7a;font-size:.9em;letter-spacing:.03em}.dnat1{color:#ff4a3a;font-size:.9em;letter-spacing:.03em}
+.rollpop.nat20{border-color:#3dff7a;box-shadow:0 0 18px rgba(61,255,122,.55)}.rollpop.nat1{border-color:#ff4a3a;box-shadow:0 0 18px rgba(255,74,58,.5)}
 .rollpop.lvup{border-color:#3dff7a;box-shadow:0 0 18px rgba(61,255,122,.55)}.lvup .rpw{color:#3dff7a;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.lvup .rpt2{color:#3dff7a;font-size:24px;text-shadow:0 0 12px rgba(61,255,122,.8)}
 @media (prefers-reduced-motion:reduce){.lvplus,#pc-stage .it.can-up,#pc-stage .it.can-up::after{animation:none}}
 #pc-stage .it-group,#pc-stage .it-image,#pc-stage .it-orn,#pc-stage .it-shape,#pc-stage .it-text{pointer-events:none}#pc-stage .it-group>.it{pointer-events:auto}
@@ -2327,10 +2331,10 @@ function addRoll(wid,e,local){if(!wid)return;const L=logFor(wid);if(L.some(x=>x.
   if(local)netRoll(wid,e);refreshDice();showRoll(e)}
 function netRoll(wid,e){if(NET.role==='player'&&NET.conn&&wid===NET.worldId)NET.conn.send({t:'roll',e});if(NET.role==='host'&&wid===NET.worldId)NET.players.forEach(p=>p.conn.send({t:'roll',e}))}
 function diePart(p){const d20=p.s===20,crit=v=>d20&&p.n===1&&v===20?' crit':d20&&p.n===1&&v===1?' fumble':'';return `${p.sg<0?'− ':''}${p.n}d${p.s} <span class="dr">[${p.r.map(v=>`<b class="dv${crit(v)}">${v}</b>`).join(', ')}]</span>`}
-function rollParts(e){return e.res.map((p,i)=>p.c!=null?`${i?(p.c<0?' − ':' + '):(p.c<0?'−':'')}${Math.abs(p.c)}`:(i&&p.sg>0?' + ':i?' ':'')+diePart(p)).join('')}
-function rollHTML(e){const tm=new Date(e.t);return `<div class="dl"><div class="dlh"><b>${esc(e.who)}</b><span>${esc(e.label||e.f)}</span><time datetime="${tm.toISOString()}">${tm.toLocaleDateString(undefined,{day:'numeric',month:'short'})} ${tm.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</time></div><div class="dlb">${e.label?`<span class="muted">${esc(e.f)}</span> · `:''}${rollParts(e)} <span class="dtot">= ${e.total}</span></div></div>`}
+function rollParts(e){return e.res.map((p,i)=>p.c!=null?`${i?(p.c<0?' − ':' + '):(p.c<0?'−':'')}${Math.abs(p.c)}`:(i&&p.sg>0?' + ':i?' ':'')+diePart(p)).join('')+(e.mul?` <b class="dmul">× ${e.mul}</b> <b class="dnat20">natural 20!</b>`:'')+(e.nat===1?' <b class="dnat1">natural 1</b>':'')}
+function rollHTML(e){const tm=new Date(e.t);return `<div class="dl"><div class="dlh"><b>${esc(e.who)}</b><span>${esc(e.label||e.f)}</span><time datetime="${tm.toISOString()}">${tm.toLocaleDateString(undefined,{day:'numeric',month:'short'})} ${tm.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</time></div><div class="dlb">${e.label?`<span class="muted">${esc(e.f)}</span> · `:''}${rollParts(e)} <span class="dtot${e.nat?' nat'+e.nat:''}">= ${e.total}</span></div></div>`}
 const rollStack=h('<div class="rollstack" role="status" aria-live="polite"></div>');document.body.append(rollStack);
-function showRoll(e){const el=h(`<div class="rollpop"><div class="rpm2"><div class="rpw">${esc(e.who)} rolled</div><div class="rpl">${esc(e.label||e.f)}</div><div class="rpb">${rollParts(e)}</div></div><div class="rpt2">${e.total}</div></div>`);rollStack.append(el);while(rollStack.children.length>4)rollStack.firstElementChild.remove();requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),300)},5000)}
+function showRoll(e){const el=h(`<div class="rollpop${e.nat?' nat'+e.nat:''}"><div class="rpm2"><div class="rpw">${esc(e.who)} rolled</div><div class="rpl">${esc(e.label||e.f)}</div><div class="rpb">${rollParts(e)}</div></div><div class="rpt2${e.nat?' nat'+e.nat:''}">${e.total}</div></div>`);rollStack.append(el);while(rollStack.children.length>4)rollStack.firstElementChild.remove();requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),300)},5000)}
 function diceCtx(el){const c=el.dataset.ctx;if(c==='pchar'&&PC.view){const own=PDB.chars.find(x=>x.worldId===(PC.c&&PC.c.worldId)&&mineFilter(x));return{wid:PC.c&&PC.c.worldId,who:own?own.name:'Player'}}if(c==='pchar')return{wid:PC.c&&PC.c.worldId,who:PC.c?(PC.gm?`${PC.c.name} (by the writer)`:PC.c.name):'Player'};if(c==='writer')return{wid:W&&W.id,who:'Writer'};return{wid:PW&&PW.id,who:'Player'}}
 function diceBoxHTML(el){const{wid}=diceCtx(el),L=wid?logFor(wid):[];
   return `<div class="dquick"><button class="btn pri" data-dq="1d20">Roll 1d20</button><button class="btn pri" data-dq="1d10">Roll 1d10</button></div>
@@ -2351,7 +2355,10 @@ document.addEventListener('submit',e=>{const box=e.target.closest('.dicebox');if
   if(!p){toast('Write dice like 1d20, 2d6 + 3, or 1d20 + 1d8 − 2');inp.focus();return}if(!wid)return toast('Open a world first');doRoll(p,'',who,wid)});
 function rollStat(d,s){const r=PW&&PW.rules;if(!r||!PC.c)return;if(PC.view||ownedByOther(PC.c)){toast('You can only roll for your own character');return}const D=r.disciplines.find(x=>x.id===d),S=D&&D.stats.find(x=>x.id===s);if(!S)return;const o=rcalc(r,rpOf(PC.c)),P=o.d[d].st[s].P;
   const parts=[{n:1,s:statDie(S),sg:1}];if(P>=1)parts.push({n:1,s:P,sg:1});
-  doRoll(parts,`${S.name} (${D.name})`,diceCtx({dataset:{ctx:'pchar'}}).who,PC.c.worldId)}
+  const die=statDie(S),first=rnd(die),nat=die===20&&(first===1||first===20)?first:0;
+  const res=[{n:1,s:die,sg:1,r:[first]}];if(P>=1&&nat!==1)res.push({n:1,s:P,sg:1,r:[rnd(P)]});
+  let total=res.reduce((a,p)=>a+p.r[0],0);if(nat===20)total*=2;
+  addRoll(PC.c.worldId,{id:uid(),t:Date.now(),who:diceCtx({dataset:{ctx:'pchar'}}).who,label:`${S.name} (${D.name})`,f:fmtFormula(parts)+(nat===20?' × 2':''),res,total,nat:nat||undefined,mul:nat===20?2:undefined},true)}
 /* ================= GAME CONTROL (writer) ================= */
 const GM={sel:null,pending:false};
 function gmChars(){if(!W)return[];const live=NET.role==='host'&&NET.worldId===W.id?liveCharIds():new Set(),pl=[...NET.players.values()];
@@ -2434,7 +2441,7 @@ window.addEventListener('blur',()=>{spaceDown=false;cStage.classList.remove('pan
 window.addEventListener('beforeunload',()=>{if(ME.map)makeThumb();flush()});
 
 /* ================= new version notice ================= */
-const BUILD='2026-12-09.13';
+const BUILD='2026-12-09.14';
 async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||$('#updbar'))return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD){const b=h('<div class="updbar" id="updbar" role="status">A new version of PollyMorph is out. <button class="btn sm pri">Reload now</button></div>');$('button',b).onclick=()=>location.reload();document.body.append(b)}}catch(e){}}
 setTimeout(checkUpdate,15000);setInterval(checkUpdate,90000);
