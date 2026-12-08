@@ -19,6 +19,7 @@
 --acc:#d9a744;--acc-ink:#140f04;--sel:#4b93ff;--danger:#ff6b61;
 --stage:#050407;--dot:#16141a}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -388,6 +389,18 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
 .ruimg .btn{height:28px;font-size:12px;padding:0 8px}
 .rufrom{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}.rufrom select{width:auto;min-width:150px}.rufrom input[type=number]{width:70px}.rufrom span{color:var(--mute);font-size:12.5px}
 @media(max-width:700px){.rusubb{grid-template-columns:1fr}}
+
+/* ===== live games ===== */
+.livedot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#28d35c;box-shadow:0 0 8px #28d35c;margin-right:6px;vertical-align:middle}
+.hostbox{border:1px solid #28d35c;background:rgba(14,40,24,.55);padding:12px 14px;margin:4px 0 16px;clip-path:var(--cut)}
+.hostrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.hostt{font:700 26px/1 var(--hand);color:#5dff8f;margin-right:6px}
+.hcode{font:700 20px/1 ui-monospace,monospace;color:var(--acc);letter-spacing:.12em;background:#060a15;padding:5px 9px;border:1px solid #5d2700}
+.hlink{flex:1;min-width:220px;font-size:13px}
+.hplayers{display:grid;gap:6px}.hpl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 8px;background:#0b1020;border:1px solid #1f3a28}
+.netchip{position:fixed;left:14px;bottom:14px;z-index:90;background:rgba(8,20,12,.95);color:#bfffd2;border:1px solid #28d35c;padding:7px 12px;font:600 13px Inter,sans-serif;cursor:pointer;clip-path:var(--cut)}
+.netchip.off{border-color:#ff5a3c;color:#ffb3a3}.netchip.off .livedot{background:#ff5a3c;box-shadow:none}.netchip[hidden]{display:none}
+.note.live{border-color:#28d35c;background:rgba(40,211,92,.1)}
+.joinf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:26px 0 0}.joinf span{color:var(--mute);font-size:14px}.joinf input{width:150px;height:36px;text-transform:lowercase;letter-spacing:.1em}
 </style>
 </head>
 <body>
@@ -409,6 +422,7 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
   </div>
   <div class="page" style="padding-top:8px">
     <div class="grid" id="h-list"></div>
+    <form class="joinf" id="h-join"><span>Joining a game? Enter the code from your writer</span><input type="text" id="h-code" placeholder="Game code" aria-label="Game code" autocomplete="off"><button class="btn pri" type="submit">Join game</button></form>
     <p class="foot"><button class="linkbtn" id="h-writer" hidden>Open the Writer</button></p>
   </div>
 </section>
@@ -417,6 +431,7 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
 <section class="screen scroll-screen" id="scr-pworld" hidden>
   <div class="page">
     <div class="crumb"><button id="pw-back">Worlds</button></div>
+    <div class="note live" id="pw-live" hidden></div>
     <div class="note" id="pw-preview" hidden>Preview: this is how players will see your local copy of the world.</div>
     <div class="pagehead"><h1 id="pw-name"></h1></div>
     <p class="lede" id="pw-desc" style="margin-top:0;white-space:pre-wrap"></p>
@@ -454,6 +469,15 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
   </header>
   <div class="stage" id="pm-stage" style="cursor:grab"><div class="world" id="pm-world"></div>
     <div class="hint">Drag to move around · scroll to zoom</div></div>
+</section>
+
+<!-- JOIN -->
+<section class="screen scroll-screen" id="scr-join" hidden>
+  <div class="page" style="max-width:560px;padding-top:12vh">
+    <h1 style="font-size:56px">Joining game <span id="jn-code"></span></h1>
+    <p class="lede" id="jn-msg">Connecting to the game…</p>
+    <div class="btns"><button class="btn pri" id="jn-retry" hidden>Try again</button><button class="btn ghost" data-go="home">Back to worlds</button></div>
+  </div>
 </section>
 
 <!-- WRITER GATE -->
@@ -533,11 +557,13 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
     <div class="pagehead">
       <input class="wname" id="wd-name" aria-label="World name">
       <span class="status"></span>
+      <button class="btn pri" id="wd-hostbtn">Host game</button>
       <button class="btn" id="wd-rules">Rules: levels and energies</button>
       <button class="btn" id="wd-preview">Preview as player</button>
       <button class="btn" id="wd-export">Export world</button>
       <button class="btn pri" id="wd-publish">Publish to players</button>
     </div>
+    <div id="wd-host" hidden></div>
     <textarea class="wdesc" id="wd-desc" placeholder="Describe the world: its tone, setting, the hook for your players…" rows="3"></textarea>
     <div class="sechead"><h2>Player card templates</h2><button class="btn pri" id="wd-newcard">New card template</button></div>
     <div class="grid" id="wd-cards"></div>
@@ -880,7 +906,7 @@ function downloadText(fn,text){const dl=window.claude&&window.claude.use?window.
   dl.then(d=>{if(d)return d.save({filename:fn,data:text}).then(()=>toast('Saved '+fn),()=>toast('Download cancelled'));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=fn;document.body.append(a);a.click();a.remove()}).catch(()=>toast('Download blocked: use Copy instead'))}
 
 /* ================= WORLD ================= */
-screens.world={enter(){$('#wd-name').value=W.name;$('#wd-desc').value=W.desc||'';renderWorld();renderWdChars();$('#wd-pub').innerHTML=pubBadge(W)}};
+screens.world={enter(){$('#wd-hostbtn').hidden=NET.role==='host';renderHostBar();$('#wd-name').value=W.name;$('#wd-desc').value=W.desc||'';renderWorld();renderWdChars();$('#wd-pub').innerHTML=pubBadge(W)}};
 $('#wd-preview').onclick=()=>{flush();previewWorld(W)};
 $('#wd-publish').onclick=()=>publishDialog(W);
 $('#wd-name').oninput=e=>{W.name=e.target.value;save()};
@@ -1617,7 +1643,7 @@ const writerScreens=['worlds','world','card','map','library','studio','rules'];
 function ghFromURL(){const m=location.hostname.match(/^([^.]+)\.github\.io$/i);if(!m)return null;const seg=location.pathname.split('/').filter(Boolean)[0];return{owner:m[1],repo:seg&&!/\.html?$/i.test(seg)?seg:m[1]+'.github.io'}}
 const GHPAGES=!!ghFromURL();
 const ghCfg=()=>LS.get('gh',{});
-function route(){if(location.hash==='#writer'){if(!writerScreens.includes(cur))enterWriter()}else if(!cur||writerScreens.includes(cur)||cur==='gate')show('home')}
+function route(){const jm=location.hash.match(/^#join-([a-z0-9]{4,12})$/i);if(jm){joinGame(jm[1]);return}if(location.hash==='#writer'){if(!writerScreens.includes(cur))enterWriter()}else if(!cur||writerScreens.includes(cur)||cur==='gate')show('home')}
 function enterWriter(){const c=ghCfg();if(GHPAGES&&!(c.ok&&c.token)){show('gate');return}show('worlds')}
 screens.worlds.enter=()=>{if(location.hash!=='#writer'){try{history.replaceState(null,'','#writer')}catch(e){}}renderWorlds();loadBundled()};
 const BUNDLED=['templates/innumerabilis-world.json'];
@@ -1679,10 +1705,10 @@ function publishDialog(w){const c=ghCfg();
 let PDB={chars:[]},PW=null,PREVIEW=false,PINDEX=null,pSaveT;
 const MTN=`<svg viewBox="0 0 120 80" width="140" aria-hidden="true"><path d="M10 60 L35 30 L50 45 L70 18 L110 60Z" fill="none" stroke="var(--acc)" stroke-width="2"/><circle cx="92" cy="20" r="7" fill="none" stroke="var(--acc)" stroke-width="2"/></svg>`;
 function pstat(s){$$('.pstatus').forEach(e=>e.textContent=s)}
-function psave(){clearTimeout(pSaveT);pstat('Saving…');pSaveT=setTimeout(async()=>{try{await kv('readwrite','player',PDB);pstat('Saved in this browser')}catch(e){pstat('Not saved: browser storage unavailable')}},500)}
+function psave(){if(cur==='pchar'&&PC.c&&!NET.applying){PC.c.updated=Date.now();netQueue(PC.c)}clearTimeout(pSaveT);pstat('Saving…');pSaveT=setTimeout(async()=>{try{await kv('readwrite','player',PDB);pstat('Saved in this browser')}catch(e){pstat('Not saved: browser storage unavailable')}},500)}
 async function fetchJSON(u){try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
 function fitView(v,st,w,hh,ap,right=0){const r=st.getBoundingClientRect(),aw=r.width-right;v.zoom=clamp(Math.min((aw-80)/w,(r.height-80)/hh),.03,8);v.pan={x:(aw-w*v.zoom)/2,y:(r.height-hh*v.zoom)/2};ap()}
-screens.home={async enter(){try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+screens.home={async enter(){try{if(location.hash&&!/^#join-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   PREVIEW=false;$('#h-writer').hidden=GHPAGES;const L=$('#h-list');L.innerHTML='<div class="empty">Loading worlds…</div>';
   PINDEX=await fetchJSON('worlds/index.json');
   L.innerHTML=Array.isArray(PINDEX)&&PINDEX.length?PINDEX.map(e=>`<article class="tile" data-id="${esc(e.id)}"><div class="thumb" data-act="open">${e.thumb?`<img src="${e.thumb}" alt="">`:MTN}</div><div class="tbody"><h3>${esc(e.name)}</h3><p>${esc(e.desc||'')}</p></div><div class="tacts"><button class="btn pri sm" data-act="open">Enter world</button></div></article>`).join('')
@@ -1691,7 +1717,7 @@ $('#h-list').addEventListener('click',async e=>{const a=e.target.closest('[data-
   toast('Opening '+en.name+'…');const w=await fetchJSON(en.file);if(!w||!Array.isArray(w.templates)){toast("Couldn't load that world. Try again in a minute.");return}w.assets=w.assets||{};migrateWorld(w);PW=w;PREVIEW=false;show('pworld')});
 $('#h-writer').onclick=()=>{location.hash='writer'};
 function previewWorld(w){PW=JSON.parse(JSON.stringify(w));PREVIEW=true;show('pworld')}
-screens.pworld={enter(){$('#pw-name').textContent=PW.name;$('#pw-desc').textContent=PW.desc||'';$('#pw-preview').hidden=!PREVIEW;$('#pw-back').textContent=PREVIEW?'Back to the Writer':'Worlds';renderPWorld()}};
+screens.pworld={enter(){netChip();$('#pw-name').textContent=PW.name;$('#pw-desc').textContent=PW.desc||'';$('#pw-preview').hidden=!PREVIEW;$('#pw-back').textContent=PREVIEW?'Back to the Writer':'Worlds';renderPWorld()}};
 $('#pw-back').onclick=()=>show(PREVIEW?'world':'home');
 const myChars=()=>PDB.chars.filter(c=>c.worldId===PW.id);
 const baseTpl=c=>PW.templates.find(x=>x.id===c.tplId)||c.snap;
@@ -1719,7 +1745,7 @@ $('#pw-impchar').onclick=()=>importChar(PW,renderPWorld);
 const PC={c:null,zoom:1,pan:{x:0,y:0},sel:null,gm:false,back:'pworld'};
 const pcStage=$('#pc-stage'),pcWorld=$('#pc-world'),pcText=h('<div></div>');
 const pcWin=makeWin($('#pc-wins'),'pc-text','Fill in your card',{x:()=>Math.max(12,innerWidth-352),y:()=>64,w:340,maxh:'calc(100vh - 130px)'},pcText);
-function openChar(c){PC.c=c;PC.sel=null;show('pchar')}
+function openChar(c){PC.c=c;PC.sel=null;if(NET.role==='player'&&NET.conn&&c.worldId===NET.worldId)NET.conn.send({t:'char',char:c,claim:true});if(NET.role==='host'&&NET.worldId===c.worldId)NET.players.forEach(p=>{if(p.charId===c.id)p.conn.send({t:'char',char:c})});show('pchar')}
 screens.pchar={enter(){$('#pc-gm').hidden=!PREVIEW;$('#pc-gm').classList.toggle('on',PC.gm);$('#pc-name').value=PC.c.name;pstat('');renderPC();renderPCText();requestAnimationFrame(fitPC)}};
 $('#pc-back').onclick=()=>{rtip.style.display='none';show(PC.back==='world'?'world':'pworld')};
 $('#pc-gm').onclick=()=>{PC.gm=!PC.gm;$('#pc-gm').classList.toggle('on',PC.gm);renderPCText()};
@@ -1914,7 +1940,7 @@ function importChar(world,done){pickFiles('.json,application/json',false,fs=>{co
   if(c.worldId!==world.id&&!world.templates.some(t=>t.id===c.tplId))return toast('That character belongs to another world');c.worldId=world.id;
   const i=PDB.chars.findIndex(x=>x.id===c.id);if(i>=0)PDB.chars[i]=c;else PDB.chars.push(c);psave();toast(i>=0?`Updated “${c.name}”`:`Imported “${c.name}”`);done&&done()}catch(err){toast('That is not a Worldforge character file')}};rd.readAsText(fs[0])})}
 function charTilesHTML(list,world,withExport){return list.length?list.map(c=>{const t=world.templates.find(x=>x.id===c.tplId)||c.snap,pw=PW;PW=world;const th=cardThumb(charTpl(c),184,world);PW=pw;
-  return `<article class="tile" data-id="${c.id}"><div class="thumb" data-act="open">${th}</div><div class="tbody"><h3>${esc(c.name)}</h3><p>${esc(t?t.name:'')}</p></div><div class="tacts"><button class="btn pri sm" data-act="open">Open</button>${withExport?'<button class="btn sm" data-act="export">Export</button>':''}<button class="btn sm ghost" data-act="del">Delete</button></div></article>`}).join(''):''}
+  return `<article class="tile" data-id="${c.id}"><div class="thumb" data-act="open">${th}</div><div class="tbody"><h3>${NET.role==='host'&&liveCharIds().has(c.id)?'<span class="livedot"></span>':''}${esc(c.name)}</h3><p>${esc(t?t.name:'')}</p></div><div class="tacts"><button class="btn pri sm" data-act="open">Open</button>${withExport?'<button class="btn sm" data-act="export">Export</button>':''}<button class="btn sm ghost" data-act="del">Delete</button></div></article>`}).join(''):''}
 function renderWdChars(){const L=PDB.chars.filter(c=>c.worldId===W.id);$('#wd-chars').innerHTML=charTilesHTML(L,W,true)||`<div class="empty">Characters you make or import here open with writer controls: change XP, training, levels and everything else. Send them back to players with Export.</div>`}
 $('#wd-chars').addEventListener('click',e=>{const a=e.target.closest('[data-act]'),t=e.target.closest('.tile');if(!a||!t)return;const c=PDB.chars.find(x=>x.id===t.dataset.id);if(!c)return;
   if(a.dataset.act==='open'){flush();PW=W;PREVIEW=true;PC.gm=true;PC.back='world';openChar(c)}
@@ -1923,6 +1949,88 @@ $('#wd-chars').addEventListener('click',e=>{const a=e.target.closest('[data-act]
 $('#wd-impchar').onclick=()=>importChar(W,renderWdChars);
 $('#wd-newchar').onclick=()=>{if(!W.templates.length){toast('Make a card template first');return}PW=W;PREVIEW=true;newCharDialog(c=>{PC.gm=true;PC.back='world';openChar(c)})};
 $('#wd-rules').onclick=()=>show('rules');
+/* ================= LIVE GAMES (host ↔ players) ================= */
+const PEER_PREFIX='innumerabilis-wf-',ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]};
+const NET={role:null,code:null,host:null,players:new Map(),conn:null,worldId:null,world:null,applying:false,sendT:null};
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`)&&window.Peer)return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load the connection library. Check your internet connection.'));document.head.append(s)})}
+const PEERT={
+  async host(code,onConn,onErr){await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js');
+    return new Promise((res,rej)=>{const p=new window.Peer(PEER_PREFIX+code,{config:ICE});let opened=false;
+      p.on('open',()=>{opened=true;res({stop:()=>p.destroy()})});p.on('connection',c=>c.on('open',()=>onConn(wrapPeer(c))));
+      p.on('disconnected',()=>{try{p.reconnect()}catch(_){}});p.on('error',e=>{if(!opened)rej(Object.assign(new Error(e.type==='unavailable-id'?'taken':(e.message||e.type)),{taken:e.type==='unavailable-id'}));else onErr(e)})})},
+  async join(code){await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js');
+    return new Promise((res,rej)=>{const p=new window.Peer({config:ICE});const t=setTimeout(()=>{rej(new Error('The game did not answer. Check the code, and that the writer is still hosting.'));p.destroy()},25000);
+      p.on('open',()=>{const c=p.connect(PEER_PREFIX+code,{reliable:true});c.on('open',()=>{clearTimeout(t);res(wrapPeer(c,p))})});
+      p.on('error',e=>{clearTimeout(t);rej(new Error(e.type==='peer-unavailable'?'No game with that code is running right now.':(e.message||e.type)));p.destroy()})})}};
+function wrapPeer(c,p){return{id:c.peer+':'+c.connectionId,send:o=>{try{c.send(o)}catch(_){}},onData:f=>c.on('data',f),onClose:f=>{c.on('close',f);c.on('error',f)},close:()=>{try{c.close()}catch(_){}if(p)p.destroy()}}}
+const BCT={ /* same-device channel, used for testing (localStorage wf-net = "bc") */
+  async host(code,onConn){const ch=new BroadcastChannel('wf-'+code),L={};ch.onmessage=e=>{const m=e.data;if(m.to!=='host')return;
+      if(m.k==='open'){const cid=m.from,l=L[cid]={d:[],c:[]};onConn({id:cid,send:o=>ch.postMessage({to:cid,from:'host',k:'data',o}),onData:f=>l.d.push(f),onClose:f=>l.c.push(f),close:()=>ch.postMessage({to:cid,from:'host',k:'close'})});ch.postMessage({to:cid,from:'host',k:'ack'})}
+      else if(m.k==='data')(L[m.from]||{d:[]}).d.forEach(f=>f(m.o));else if(m.k==='close')(L[m.from]||{c:[]}).c.forEach(f=>f())};return{stop:()=>{Object.keys(L).forEach(cid=>ch.postMessage({to:cid,from:'host',k:'close'}));ch.close()}}},
+  async join(code){return new Promise((res,rej)=>{const ch=new BroadcastChannel('wf-'+code),me='p'+uid(),L={d:[],c:[]},t=setTimeout(()=>rej(new Error('No game with that code is running right now.')),3000);
+    ch.onmessage=e=>{const m=e.data;if(m.to!==me)return;if(m.k==='ack'){clearTimeout(t);res({id:'host',send:o=>ch.postMessage({to:'host',from:me,k:'data',o}),onData:f=>L.d.push(f),onClose:f=>L.c.push(f),close:()=>{ch.postMessage({to:'host',from:me,k:'close'});ch.close()}})}
+      else if(m.k==='data')L.d.forEach(f=>f(m.o));else if(m.k==='close')L.c.forEach(f=>f())};ch.postMessage({to:'host',from:me,k:'open'})})}};
+const TRANSPORT=()=>LS.get('wf-net','peer')==='bc'?BCT:PEERT;
+const randCode=()=>Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
+const joinLink=code=>location.origin+location.pathname+'#join-'+code;
+/* host */
+async function startHosting(){if(NET.role)return;flush();const code=randCode();$('#wd-host').hidden=false;$('#wd-host').innerHTML='<p class="muted">Starting the game…</p>';
+  try{NET.host=await TRANSPORT().host(code,onPlayerConn,e=>toast('Connection problem: '+(e.type||e.message)))}
+  catch(e){if(e.taken)return startHosting();$('#wd-host').innerHTML=`<p class="muted">Couldn't start the game: ${esc(e.message)}. Hosting works on your GitHub Pages site, not inside the Claude preview.</p>`;return}
+  Object.assign(NET,{role:'host',code,worldId:W.id,world:W});renderHostBar();netChip();toast('Game is live. Share the link with your players.')}
+function stopHosting(){NET.players.forEach(p=>{p.conn.send({t:'bye'})});setTimeout(()=>{try{NET.host&&NET.host.stop()}catch(_){}},150);NET.players.clear();Object.assign(NET,{role:null,host:null,code:null,world:null});renderHostBar();netChip();toast('Game stopped')}
+function onPlayerConn(conn){const pl={conn,name:'Player',charId:null};NET.players.set(conn.id,pl);
+  conn.onData(m=>hostMsg(pl,m));conn.onClose(()=>{if(NET.players.delete(conn.id)){renderHostBar();netChip()}});
+  renderHostBar();netChip()}
+function hostMsg(pl,m){if(!m||!m.t)return;
+  if(m.t==='hello'){pl.name=m.name||pl.name;flush();pl.conn.send({t:'world',world:NET.world});renderHostBar()}
+  if(m.t==='char'&&m.char&&m.char.worldId===NET.worldId){const c=m.char,ex=PDB.chars.find(x=>x.id===c.id);pl.charId=c.id;pl.name=c.name||pl.name;
+    if(m.claim&&ex&&(ex.updated||0)>(c.updated||0))pl.conn.send({t:'char',char:ex});else applyRemoteChar(c);renderHostBar()}
+  if(m.t==='leave'){NET.players.delete(pl.conn.id);renderHostBar();netChip()}}
+function sendWorldToPlayers(){flush();NET.world=W.id===NET.worldId?W:NET.world;NET.players.forEach(p=>p.conn.send({t:'world',world:NET.world}));toast('Sent the latest cards and rules to your players')}
+function renderHostBar(){const el=$('#wd-host');if(!el)return;const live=NET.role==='host'&&W&&NET.worldId===W.id;
+  if(!live){el.hidden=!(NET.role==='host');if(NET.role==='host')el.innerHTML=`<p>A game is live in another world.</p>`;$('#wd-hostbtn')&&($('#wd-hostbtn').hidden=NET.role==='host');if(!el.hidden)return;el.innerHTML='';renderWdCharsSafe();return}
+  $('#wd-hostbtn').hidden=true;el.hidden=false;const L=[...NET.players.values()];
+  el.innerHTML=`<div class="hostbox"><div class="hostrow"><span class="livedot"></span><b class="hostt">Game is live</b><span class="muted">Code</span><code class="hcode">${NET.code}</code><input type="text" readonly value="${esc(joinLink(NET.code))}" class="hlink" aria-label="Link for players"><button class="btn sm" data-hcopy>Copy link</button><button class="btn sm" data-hsend>Send latest card and rules</button><button class="btn sm ghost" data-hstop>Stop game</button></div>
+    <p class="tip" style="margin:6px 0 10px">Players open the link (or enter the code on the players' page), then pick their character. Keep this tab open while you play.</p>
+    <div class="hplayers">${L.length?L.map(p=>{const c=p.charId&&PDB.chars.find(x=>x.id===p.charId);return `<div class="hpl"><span class="livedot"></span><b>${esc(c?c.name:p.name)}</b><span class="muted">${c?'playing':'choosing a character…'}</span>${c?`<button class="btn sm pri" data-hopen="${c.id}">Open with writer controls</button>`:''}</div>`}).join(''):'<p class="muted">No players connected yet.</p>'}</div></div>`;
+  renderWdCharsSafe()}
+function renderWdCharsSafe(){if(cur==='world'&&typeof renderWdChars==='function')renderWdChars()}
+function liveCharIds(){return new Set([...NET.players.values()].map(p=>p.charId).filter(Boolean))}
+/* player */
+async function joinGame(code){code=String(code||'').trim().toLowerCase();if(!code)return;if(NET.role==='player'&&NET.code===code&&NET.conn)return;
+  show('join');$('#jn-code').textContent=code;$('#jn-msg').textContent='Connecting to the game…';$('#jn-retry').hidden=true;
+  try{const conn=await TRANSPORT().join(code);Object.assign(NET,{role:'player',code,conn});
+    conn.onData(playerMsg);conn.onClose(()=>{if(NET.conn===conn){NET.conn=null;netChip();toast('Disconnected from the game');if(cur==='join')$('#jn-msg').textContent='Disconnected.'}});conn.send({t:'hello'});$('#jn-msg').textContent='Connected. Loading the world…';netChip()}
+  catch(e){$('#jn-msg').textContent=e.message||String(e);$('#jn-retry').hidden=false}}
+function playerMsg(m){if(!m||!m.t)return;
+  if(m.t==='world'){const w=m.world;w.assets=w.assets||{};migrateWorld(w);const was=PW&&PW.id;PW=w;PREVIEW=false;NET.worldId=w.id;try{kv('readwrite','hosted:'+w.id,w)}catch(_){}
+    if(cur==='join'||cur==='home'||(cur==='pworld'&&was===w.id))show('pworld');else if(cur==='pchar'&&PC.c&&PC.c.worldId===w.id){renderPC();renderPCText()}netChip()}
+  if(m.t==='char'&&m.char)applyRemoteChar(m.char);
+  if(m.t==='bye'){toast('The writer ended the game. Your character is saved in this browser.');try{NET.conn&&NET.conn.close()}catch(_){}NET.conn=null;NET.role=null;netChip()}}
+/* both sides */
+function applyRemoteChar(c){NET.applying=true;const ex=PDB.chars.find(x=>x.id===c.id);if(ex){Object.keys(ex).forEach(k=>delete ex[k]);Object.assign(ex,c)}else PDB.chars.push(c);
+  try{kv('readwrite','player',PDB)}catch(_){}
+  if(cur==='pchar'&&PC.c&&PC.c.id===c.id){renderPC();const a=document.activeElement;if(a&&pcText.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))NET.pendingPanel=true;else{const wb=pcText.parentElement,st=wb?wb.scrollTop:0;renderPCText();if(wb)wb.scrollTop=st}$('#pc-name').value=PC.c.name}
+  if(cur==='world')renderWdChars();if(cur==='pworld')renderPWorld();NET.applying=false}
+pcText.addEventListener('focusout',()=>setTimeout(()=>{if(NET.pendingPanel&&!pcText.contains(document.activeElement)){NET.pendingPanel=false;renderPCText()}},0));
+function netQueue(c){if(NET.applying||!NET.role)return;clearTimeout(NET.sendT);NET.sendT=setTimeout(()=>{
+  if(NET.role==='player'&&NET.conn&&c.worldId===NET.worldId)NET.conn.send({t:'char',char:c});
+  if(NET.role==='host')NET.players.forEach(p=>{if(p.charId===c.id)p.conn.send({t:'char',char:c})})},250)}
+function netChip(){let el=$('#netchip');if(!el){el=h('<button class="netchip" id="netchip"></button>');document.body.append(el);el.onclick=()=>{if(NET.role==='host'){W=DB.worlds.find(w=>w.id===NET.worldId)||W;show('world')}else if(NET.role==='player'&&PW)show('pworld')}}
+  const n=NET.players.size;el.hidden=!NET.role;el.className='netchip'+(NET.role==='player'&&!NET.conn?' off':'');
+  el.innerHTML=NET.role==='host'?`<span class="livedot"></span>Hosting · ${n} player${n==1?'':'s'}`:NET.role==='player'?`<span class="livedot"></span>${NET.conn?'In the game':'Disconnected'}`:'';
+  const b=$('#pw-live');if(b){b.hidden=!(NET.role==='player'&&PW&&PW.id===NET.worldId);b.textContent=NET.conn?`Connected to the game (code ${NET.code}). The writer can see and change your character live.`:'Disconnected from the game. Your changes are saved here and sent when you join again.'}}
+$('#jn-retry').onclick=()=>joinGame($('#jn-code').textContent);
+$('#h-join').addEventListener('submit',e=>{e.preventDefault();const v=$('#h-code').value.trim();if(v)location.hash='join-'+v.toLowerCase()});
+$('#wd-hostbtn').onclick=startHosting;
+$('#wd-host').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.hcopy!=null){navigator.clipboard.writeText(joinLink(NET.code)).then(()=>toast('Link copied'),()=>{$('.hlink').select();toast('Select the link and copy it')})}
+  if(t.dataset.hsend!=null)sendWorldToPlayers();
+  if(t.dataset.hstop!=null)confirmBox('Stop the game?','Players will be disconnected. Their characters stay saved on both sides.','Stop game',stopHosting);
+  if(t.dataset.hopen){const c=PDB.chars.find(x=>x.id===t.dataset.hopen);if(c){PW=W;PREVIEW=true;PC.gm=true;PC.back='world';openChar(c)}}});
+screens.join={enter(){}};
+addEventListener('beforeunload',()=>{try{if(NET.role==='host'){NET.players.forEach(p=>p.conn.send({t:'bye'}));NET.host&&NET.host.stop()}if(NET.conn)NET.conn.send({t:'leave'})}catch(_){}});
 /* ================= keyboard ================= */
 document.addEventListener('keydown',e=>{
   if(e.key===' '&&!typing(e)&&(cur==='card'||cur==='map')&&!e.target.closest('button,select')){e.preventDefault();if(!spaceDown){spaceDown=true;(cur==='card'?cStage:mStage).classList.add('pan')}return}
