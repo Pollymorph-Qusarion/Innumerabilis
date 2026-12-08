@@ -448,6 +448,8 @@ body.hasback .bar{padding-left:54px}body.hasback .scroll-screen{padding-top:48px
 .updbar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:300;background:rgba(8,20,12,.97);border:1px solid #28d35c;color:#bfffd2;padding:8px 12px;display:flex;gap:10px;align-items:center;clip-path:var(--cut);box-shadow:0 10px 30px rgba(0,0,0,.6)}
 body.hasacct .bar{padding-right:54px}body.hasacct .scroll-screen{padding-top:48px}
 .chlog .dl{border-left-color:#3fd6ff}.chi{font-size:13px;margin-top:3px}.chi b{color:#3dff7a;font-weight:600}
+.stage,.stage *,.ctabs,.tabs,.bar,.wh,.rollstack,.netchip,.card{-webkit-user-select:none;user-select:none}
+.stage img{-webkit-user-drag:none}
 .ctabs{display:flex;gap:5px;align-items:center;padding:5px 10px;background:#070a15;border-bottom:1px solid #5d2700;overflow-x:auto;position:relative;z-index:19;flex:none}.ctabs:empty{display:none}
 .ctab{display:flex;align-items:center;gap:7px;height:34px;padding:0 12px 0 4px;border:1px solid #3a1a03;background:#0d1324;color:var(--ink);cursor:pointer;white-space:nowrap;font-size:13px;flex:none;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
 .ctab:hover{border-color:var(--acc)}.ctab.on{border-color:var(--acc);background:linear-gradient(180deg,#2a1a05,#141a2e);color:var(--acc)}
@@ -1859,7 +1861,7 @@ $('#h-writer').onclick=()=>{location.hash='writer'};
 function previewWorld(w){PW=JSON.parse(JSON.stringify(w));PREVIEW=true;show('pworld')}
 screens.pworld={enter(){netChip();setTimeout(()=>$$('#scr-pworld .dicebox').forEach(renderDiceBox),0);$('#pw-name').textContent=PW.name;$('#pw-desc').textContent=PW.desc||'';$('#pw-preview').hidden=!PREVIEW;$('#pw-back').textContent=PREVIEW?'Back to the Writer':'Worlds';renderPWorld()}};
 $('#pw-back').onclick=()=>show(PREVIEW?'world':'home');
-const mineFilter=c=>!(NET.role==='player'&&NET.account&&NET.worldId===c.worldId)||!c.owner||c.owner===NET.account.id;
+const mineFilter=c=>PREVIEW||NET.role==='host'||!c.owner||c.owner===curAcctId();
 const myChars=()=>PDB.chars.filter(c=>c.worldId===PW.id&&mineFilter(c));
 const baseTpl=c=>PW.templates.find(x=>x.id===c.tplId)||c.snap;
 function charTpl(c){const o=JSON.parse(JSON.stringify(baseTpl(c)));o.items.forEach(i=>i.boxes&&i.boxes.forEach(b=>{const v=c.values[b.id];if(v==null)return;if(b.kind==='number')b.value=+v;else if(b.kind==='picture')b.img=v;else b.text=v}));if(c.choices)o.choices=Object.assign({},o.choices,c.choices);applyRules(PW,o,c.rp);const cc=c.colors;if(cc&&cc[0])o.items.forEach(i=>i.boxes&&i.boxes.forEach(b=>{if(b.kind!=='picture')b.grad=[cc[0],cc[1]||cc[0]]}));return o}
@@ -1911,8 +1913,10 @@ function renderPCText(){const t=charTpl(PC.c),gs=t.items.filter(i=>i.type==='gro
     :b.kind==='number'
     ?`<div class="ptb" data-bid="${b.id}"><label for="pt-${b.id}">${esc(b.label)}</label><div class="pnum"><button class="btn sm" data-pstep="-1" data-for="${b.id}" aria-label="Decrease ${esc(b.label)}">−</button><input type="number" id="pt-${b.id}" data-pnum="${b.id}" value="${b.value}" step="any"><button class="btn sm" data-pstep="1" data-for="${b.id}" aria-label="Increase ${esc(b.label)}">+</button></div></div>`
     :`<div class="ptb" data-bid="${b.id}"><label for="pt-${b.id}">${esc(b.label)}</label><textarea id="pt-${b.id}" data-id="${b.id}" rows="${rowsFor(b.text)}">${esc(b.text)}</textarea></div>`).join('')}</div>`).join(''):'<p class="muted">This card has nothing to fill in.</p>');applyLock()}
-function canEdit(){if(PC.view)return false;return !(NET.role==='player'&&PC.c&&PC.c.worldId===NET.worldId&&!NET.edit)}
-function applyLock(){const lk=!canEdit();$('#pc-name').readOnly=lk;if(!lk)return;pcText.prepend(h(PC.view?`<p class="note">You are looking at ${esc(PC.c.name)}. Only its player and the writer can change it.</p>`:'<p class="note">View only. The writer has not given you editing yet, but you can still roll dice.</p>'));$$('input,textarea,select,button',pcText).forEach(x=>{if(PC.view||!x.classList.contains('rollb'))x.disabled=true})}
+function curAcctId(){return (NET.account&&NET.account.id)||(LS.get('wf-sess:last',null)||{}).acc||null}
+function ownedByOther(c){return !!(c&&c.owner&&!(PREVIEW||NET.role==='host')&&c.owner!==curAcctId())}
+function canEdit(){if(PC.view||ownedByOther(PC.c))return false;return !(NET.role==='player'&&PC.c&&PC.c.worldId===NET.worldId&&!NET.edit)}
+function applyLock(){const lk=!canEdit();$('#pc-name').readOnly=lk;if(!lk)return;pcText.prepend(h(PC.view||ownedByOther(PC.c)?`<p class="note">You are looking at ${esc(PC.c.name)}. Only its player and the writer can change it.</p>`:'<p class="note">View only. The writer has not given you editing yet, but you can still roll dice.</p>'));$$('input,textarea,select,button',pcText).forEach(x=>{if(PC.view||ownedByOther(PC.c)||!x.classList.contains('rollb'))x.disabled=true})}
 function pickPicture(id){pickFiles('image/*',false,fs=>shrinkImage(fs[0],1200,u=>{PC.c.values[id]=u;renderPC();renderPCText();psave()}))}
 function refreshPNums(except){$$('[data-pnum]',pcText).forEach(x=>{if(x!==except)x.value=pAcc.get(x.dataset.pnum)})}
 function pMark(id){PC.sel=id;$$('.ptb',pcText).forEach(p=>p.classList.toggle('on',p.dataset.bid===id));renderPC()}
@@ -2341,7 +2345,7 @@ document.addEventListener('click',e=>{const box=e.target.closest('.dicebox');if(
   if(t.dataset.dwipe!=null)confirmBox('Clear the dice log?','Remove all rolls from the log in this browser? Other players keep theirs.','Clear log',()=>{DLOG()[wid]=[];try{kv('readwrite','player',PDB)}catch(_){}refreshDice();$$('.dicebox').forEach(renderDiceBox)})});
 document.addEventListener('submit',e=>{const box=e.target.closest('.dicebox');if(!box)return;e.preventDefault();const inp=$('.dexpr',box),p=parseDice(inp.value),{wid,who}=diceCtx(box);
   if(!p){toast('Write dice like 1d20, 2d6 + 3, or 1d20 + 1d8 − 2');inp.focus();return}if(!wid)return toast('Open a world first');doRoll(p,'',who,wid)});
-function rollStat(d,s){const r=PW&&PW.rules;if(!r||!PC.c)return;if(PC.view){toast('You can only roll for your own character');return}const D=r.disciplines.find(x=>x.id===d),S=D&&D.stats.find(x=>x.id===s);if(!S)return;const o=rcalc(r,rpOf(PC.c)),P=o.d[d].st[s].P;
+function rollStat(d,s){const r=PW&&PW.rules;if(!r||!PC.c)return;if(PC.view||ownedByOther(PC.c)){toast('You can only roll for your own character');return}const D=r.disciplines.find(x=>x.id===d),S=D&&D.stats.find(x=>x.id===s);if(!S)return;const o=rcalc(r,rpOf(PC.c)),P=o.d[d].st[s].P;
   const parts=[{n:1,s:statDie(S),sg:1}];if(P>=1)parts.push({n:1,s:P,sg:1});
   doRoll(parts,`${S.name} (${D.name})`,diceCtx({dataset:{ctx:'pchar'}}).who,PC.c.worldId)}
 /* ================= GAME CONTROL (writer) ================= */
@@ -2426,7 +2430,7 @@ window.addEventListener('blur',()=>{spaceDown=false;cStage.classList.remove('pan
 window.addEventListener('beforeunload',()=>{if(ME.map)makeThumb();flush()});
 
 /* ================= new version notice ================= */
-const BUILD='2026-12-09.9';
+const BUILD='2026-12-09.10';
 async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||$('#updbar'))return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD){const b=h('<div class="updbar" id="updbar" role="status">A new version of PollyMorph is out. <button class="btn sm pri">Reload now</button></div>');$('button',b).onclick=()=>location.reload();document.body.append(b)}}catch(e){}}
 setTimeout(checkUpdate,15000);setInterval(checkUpdate,90000);
