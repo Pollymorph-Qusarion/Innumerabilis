@@ -492,6 +492,7 @@ h1,h2,h3,.brand,.bt,.wname,.modal h2{letter-spacing:.05em}
     <p class="lede" id="pw-desc" style="margin-top:0;white-space:pre-wrap"></p>
     <div class="sechead"><h2>Your characters</h2><button class="btn" id="pw-impchar">Import a character file</button><button class="btn pri" id="pw-newchar">Create a new character</button></div>
     <div class="grid" id="pw-chars"></div>
+    <div id="pw-others-wrap" hidden><div class="sechead"><h2>Other players</h2></div><div class="grid" id="pw-others"></div></div>
     <div class="sechead"><h2>Maps</h2></div>
     <div class="grid" id="pw-maps"></div>
     <div class="sechead"><h2>Dice</h2></div>
@@ -1808,7 +1809,7 @@ function renderPWorld(){const ch=myChars();
   $('#pw-chars').innerHTML=ch.length?ch.map(c=>`<article class="tile" data-id="${c.id}"><div class="thumb" data-act="open">${cardThumb(charTpl(c),184,PW)}</div><div class="tbody"><h3>${esc(c.name)}</h3><p>${esc(baseTpl(c).name)}</p></div><div class="tacts"><button class="btn pri sm" data-act="open">Open</button><button class="btn sm" data-act="export">Export</button><button class="btn sm ghost" data-act="del">Delete</button></div></article>`).join('')
     :`<div class="empty">${PW.templates.length?'You have no characters in this world yet. Make one from a card.':"The Writer hasn't added any cards to this world yet."}</div>`;
   $('#pw-newchar').hidden=!PW.templates.length;
-  $('#pw-maps').innerHTML=PW.maps.filter(m=>m.shown!==false).length?PW.maps.filter(m=>m.shown!==false).map(m=>`<article class="tile" data-id="${m.id}"><div class="thumb" data-act="open" style="background:${m.bg}">${m.thumb?`<img src="${m.thumb}" alt="">`:''}</div><div class="tbody"><h3>${esc(m.name)}</h3></div><div class="tacts"><button class="btn pri sm" data-act="open">View map</button></div></article>`).join(''):`<div class="empty">No maps in this world yet.</div>`}
+  $('#pw-maps').innerHTML=PW.maps.filter(m=>m.shown!==false).length?PW.maps.filter(m=>m.shown!==false).map(m=>`<article class="tile" data-id="${m.id}"><div class="thumb" data-act="open" style="background:${m.bg}">${m.thumb?`<img src="${m.thumb}" alt="">`:''}</div><div class="tbody"><h3>${esc(m.name)}</h3></div><div class="tacts"><button class="btn pri sm" data-act="open">View map</button></div></article>`).join(''):`<div class="empty">No maps in this world yet.</div>`;renderOthers()}
 $('#pw-chars').addEventListener('click',e=>{const a=e.target.closest('[data-act]'),t=e.target.closest('.tile');if(!a||!t)return;const c=PDB.chars.find(x=>x.id===t.dataset.id);
   if(a.dataset.act==='open'){PC.gm=false;PC.back='pworld';openChar(c)}
   if(a.dataset.act==='export')exportChar(c);
@@ -1830,7 +1831,7 @@ const pcDice=h('<div class="dicebox" data-ctx="pchar" hidden></div>'),pcBody=h('
 const pcWin=makeWin($('#pc-wins'),'pc-text','Your character',{x:()=>Math.max(12,innerWidth-372),y:()=>112,w:360,maxh:'calc(100vh - 130px)'},pcBody);
 function setPcTab(t){PC.tab=t;$$('[data-pt]',pcBody).forEach(b=>b.classList.toggle('on',b.dataset.pt===t));pcText.hidden=t!=='card';pcDice.hidden=t!=='dice';if(t==='dice')renderDiceBox(pcDice);refreshDice()}
 pcBody.querySelector('.pctabs').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(b)setPcTab(b.dataset.pt)});
-function openOther(c){PC.c=c;PC.sel=null;PC.view=true;PC.gm=false;show('pchar')}
+function openOther(c){PC.c=c;PC.sel=null;PC.view=true;PC.gm=false;PC.back='pworld';show('pchar')}
 function openChar(c){PC.c=c;PC.sel=null;PC.view=false;if(NET.role==='player'&&NET.conn&&c.worldId===NET.worldId)NET.conn.send({t:'char',char:c,claim:true});if(NET.role==='host'&&NET.worldId===c.worldId)NET.players.forEach(p=>{if(p.charId===c.id)p.conn.send({t:'char',char:c})});show('pchar')}
 screens.pchar={enter(){renderCTabs();setPcTab(PC.tab||'card');$('#pc-gm').hidden=!PREVIEW||PC.view;$('#pc-gm').classList.toggle('on',PC.gm);$('#pc-name').value=PC.c.name;pstat('');renderPC();renderPCText();requestAnimationFrame(fitPC)}};
 $('#pc-back').onclick=()=>{rtip.style.display='none';show(PC.back==='world'?'world':'pworld')};
@@ -2061,19 +2062,20 @@ const BCT={ /* same-device channel, used for testing (localStorage wf-net = "bc"
     ch.onmessage=e=>{const m=e.data;if(m.to!==me)return;if(m.k==='ack'){clearTimeout(t);res({id:'host',send:o=>ch.postMessage({to:'host',from:me,k:'data',o}),onData:f=>L.d.push(f),onClose:f=>L.c.push(f),close:()=>{ch.postMessage({to:'host',from:me,k:'close'});ch.close()}})}
       else if(m.k==='data')L.d.forEach(f=>f(m.o));else if(m.k==='close')L.c.forEach(f=>f())};ch.postMessage({to:'host',from:me,k:'open'})})}};
 const TRANSPORT=()=>LS.get('wf-net','peer')==='bc'?BCT:PEERT;
+const codeFor=id=>{let a=2166136261,b=5381;for(const ch of String(id)){const c=ch.charCodeAt(0);a=Math.imul(a^c,16777619)>>>0;b=(Math.imul(b,33)+c)>>>0}const AL='abcdefghjkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<4;i++){s+=AL[a%31];a=Math.floor(a/31);s+=AL[b%31];b=Math.floor(b/31)}return s};
 const randCode=()=>Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
 const joinLink=code=>location.origin+location.pathname+'#join-'+code;
 /* host */
-async function startHosting(){if(NET.role)return;flush();const code=randCode();$('#wd-host').hidden=false;$('#wd-host').innerHTML='<p class="muted">Starting the game…</p>';
+async function startHosting(rnd){if(NET.role)return;flush();const code=rnd?randCode():codeFor(W.id);$('#wd-host').hidden=false;$('#wd-host').innerHTML='<p class="muted">Starting the game…</p>';
   try{NET.host=await TRANSPORT().host(code,onPlayerConn,e=>toast('Connection problem: '+(e.type||e.message)))}
-  catch(e){if(e.taken)return startHosting();$('#wd-host').innerHTML=`<p class="muted">Couldn't start the game: ${esc(e.message)}. Hosting works on your GitHub Pages site, not inside the Claude preview.</p>`;return}
+  catch(e){if(e.taken)return startHosting(true);$('#wd-host').innerHTML=`<p class="muted">Couldn't start the game: ${esc(e.message)}. Hosting works on your GitHub Pages site, not inside the Claude preview.</p>`;return}
   Object.assign(NET,{role:'host',code,worldId:W.id,world:W});renderHostBar();netChip();toast('Game is live. Share the link with your players.')}
 function stopHosting(){NET.players.forEach(p=>{p.conn.send({t:'bye'})});setTimeout(()=>{try{NET.host&&NET.host.stop()}catch(_){}},150);NET.players.clear();Object.assign(NET,{role:null,host:null,code:null,world:null});renderHostBar();netChip();toast('Game stopped')}
 function onPlayerConn(conn){const pl={conn,name:'Player',charId:null,edit:false};NET.players.set(conn.id,pl);
   conn.onData(m=>hostMsg(pl,m));conn.onClose(()=>{if(NET.players.delete(conn.id)){sendRoster();renderHostBar();netChip()}});
   renderHostBar();netChip()}
 function hostMsg(pl,m){if(!m||!m.t)return;if(!['hello','login','leave'].includes(m.t)&&!pl.account)return;
-  if(m.t==='hello'){pl.conn.send({t:'need-login'});renderHostBar()}
+  if(m.t==='hello'){pl.v=m.v||1;pl.conn.send({t:'need-login'});renderHostBar()}
   if(m.t==='login')hostLogin(pl,m);
   if(m.t==='logout'){pl.account=null;pl.charId=null;pl.edit=false;pl.name='Player';sendRoster();renderHostBar()}
   if(m.t==='char'&&m.char&&m.char.worldId===NET.worldId){const c=m.char,acc=pl.account,ex=PDB.chars.find(x=>x.id===c.id),was=pl.charId;
@@ -2093,7 +2095,7 @@ function renderHostBar(){const el=$('#wd-host');if(!el)return;const live=NET.rol
   $('#wd-hostbtn').hidden=true;el.hidden=false;const L=[...NET.players.values()];
   el.innerHTML=`<div class="hostbox"><div class="hostrow"><span class="livedot"></span><b class="hostt">Game is live</b><span class="muted">Code</span><code class="hcode">${NET.code}</code><input type="text" readonly value="${esc(joinLink(NET.code))}" class="hlink" aria-label="Link for players"><button class="btn sm" data-hcopy>Copy link</button><button class="btn sm" data-hsend>Send latest card and rules</button><button class="btn sm ghost" data-hstop>Stop game</button></div>
     <p class="tip" style="margin:6px 0 10px">Players open the link (or enter the code on the players' page), then pick their character. They can look at it and roll dice; click Allow editing to let a player change their card. Every change shows in Player changes below. Keep this tab open while you play.</p>
-    <div class="hplayers">${L.length?L.map(p=>{const c=p.charId&&PDB.chars.find(x=>x.id===p.charId);return `<div class="hpl"><span class="livedot"></span><b>${esc(p.account?p.account.name:'Someone')}</b><span class="muted">${!p.account?'logging in…':c?'playing '+esc(c.name):'choosing a character…'}</span>${p.account?`<button class="btn sm${p.edit?' on':''}" data-hedit="${esc(p.conn.id)}" title="${p.edit?'Click to make their character view only':'Let this player change their character'}">${p.edit?'Editing allowed':'Allow editing'}</button>`:''}${c?`<button class="btn sm pri" data-hopen="${c.id}">Open with writer controls</button>`:''}</div>`}).join(''):'<p class="muted">No players connected yet.</p>'}</div></div>`;
+    <div class="hplayers">${L.length?L.map(p=>{const c=p.charId&&PDB.chars.find(x=>x.id===p.charId);return `<div class="hpl"><span class="livedot"></span><b>${esc(p.account?p.account.name:'Someone')}</b><span class="muted">${!p.account?(p.v>=2?'logging in…':'has an old version of the page open: ask them to refresh it (Ctrl+Shift+R)'):c?'playing '+esc(c.name):'choosing a character…'}</span>${p.account?`<button class="btn sm${p.edit?' on':''}" data-hedit="${esc(p.conn.id)}" title="${p.edit?'Click to make their character view only':'Let this player change their character'}">${p.edit?'Editing allowed':'Allow editing'}</button>`:''}${c?`<button class="btn sm pri" data-hopen="${c.id}">Open ${esc(c.name)}'s card</button>`:''}</div>`}).join(''):'<p class="muted">No players connected yet.</p>'}</div></div>`;
   renderWdCharsSafe();if(cur==='pchar'||cur==='pmap')renderCTabs();if(cur==='world')renderAccounts()}
 function renderWdCharsSafe(){if(cur==='world'&&typeof renderWdChars==='function')renderWdChars()}
 function liveCharIds(){return new Set([...NET.players.values()].map(p=>p.charId).filter(Boolean))}
@@ -2122,7 +2124,20 @@ $('#pw-live').addEventListener('click',e=>{if(e.target.closest('[data-logout]')&
 /* other players' characters + tabs */
 function sendRoster(){if(NET.role!=='host')return;const ids=liveCharIds(),chars=PDB.chars.filter(c=>ids.has(c.id));NET.players.forEach(p=>{if(p.account)p.conn.send({t:'roster',chars:chars.filter(c=>c.id!==p.charId)})})}
 function sendOther(c,except){if(NET.role!=='host'||!liveCharIds().has(c.id))return;NET.players.forEach(p=>{if(p.account&&p!==except&&p.charId!==c.id)p.conn.send({t:'other',char:c})})}
-function refreshOther(){if(cur==='pchar'&&PC.view&&PC.c){const n=(NET.roster||[]).find(x=>x.id===PC.c.id);if(n&&n!==PC.c){PC.c=n;renderPC();renderPCText();$('#pc-name').value=n.name}}if(cur==='pchar'||cur==='pmap')renderCTabs()}
+function refreshOther(){if(cur==='pchar'&&PC.view&&PC.c){const n=(NET.roster||[]).find(x=>x.id===PC.c.id);if(n&&n!==PC.c){PC.c=n;renderPC();renderPCText();$('#pc-name').value=n.name}}if(cur==='pchar'||cur==='pmap')renderCTabs();if(cur==='pworld')renderOthers()}
+function renderOthers(){const wrap=$('#pw-others-wrap');if(!wrap)return;const L=(NET.role==='player'&&PW&&NET.worldId===PW.id&&NET.account)?(NET.roster||[]):[];wrap.hidden=!L.length;
+  $('#pw-others').innerHTML=L.map(c=>`<article class="tile" data-id="${c.id}"><div class="thumb" data-oview>${cardThumb(charTpl(c),184,PW)}</div><div class="tbody"><h3>${esc(c.name)}</h3><p>${c.ownerName?'Played by '+esc(c.ownerName):''}</p></div><div class="tacts"><button class="btn pri sm" data-oview>View ${esc(c.name)}'s card</button></div></article>`).join('')}
+$('#pw-others').addEventListener('click',e=>{if(!e.target.closest('[data-oview]'))return;const t=e.target.closest('.tile'),c=t&&(NET.roster||[]).find(x=>x.id===t.dataset.id);if(c)openOther(c)});
+/* join automatically when the writer starts hosting the world a player has open */
+const AJ={busy:false};
+setInterval(async()=>{if(AJ.busy||NET.role||document.hidden)return;
+  if(cur==='join'){const code=$('#jn-code').textContent;if(code&&!$('#jn-retry').hidden){AJ.busy=true;try{await joinGame(code)}finally{AJ.busy=false}}return}
+  if(PREVIEW||!PW||!['pworld','pchar','pmap'].includes(cur))return;
+  AJ.busy=true;const code=codeFor(PW.id);
+  try{const conn=await TRANSPORT().join(code);if(NET.role){conn.close();return}
+    Object.assign(NET,{role:'player',code,conn,edit:false,roster:[],account:null});conn.onData(playerMsg);
+    conn.onClose(()=>{if(NET.conn===conn){NET.conn=null;netChip();toast('Disconnected from the game')}});conn.send({t:'hello',v:2});netChip();toast('The writer is hosting this world: log in to join the game')}
+  catch(e){}finally{AJ.busy=false}},10000);
 let CTL=null;
 function ctabList(){const w=PW;if(!w)return{chars:[],maps:[]};const host=NET.role==='host'&&NET.worldId===w.id,writer=PREVIEW||host,chars=[];
   if(host)NET.players.forEach(p=>{const c=p.charId&&PDB.chars.find(x=>x.id===p.charId);if(c&&!chars.some(x=>x.c===c))chars.push({c,kind:'gm'})});
@@ -2133,7 +2148,7 @@ function ctabList(){const w=PW;if(!w)return{chars:[],maps:[]};const host=NET.rol
 function charAvatar(c){const t=(PW&&PW.templates.find(x=>x.id===c.tplId))||c.snap;if(!t)return null;for(const g of t.items)if(g.boxes)for(const b of g.boxes)if(b.kind==='picture'&&c.values&&c.values[b.id])return c.values[b.id];return null}
 const MAPICO='<svg width="16" height="12" viewBox="0 0 120 80" aria-hidden="true"><path d="M10 70L40 30L60 50L80 20L110 70Z" fill="none" stroke="currentColor" stroke-width="8"/></svg>';
 function renderCTabs(){const L=ctabList();CTL=L;let s='';
-  if(L.chars.length>1||L.maps.length){s=L.chars.map((t,i)=>{const av=charAvatar(t.c),on=cur==='pchar'&&PC.c&&PC.c.id===t.c.id;return `<button class="ctab${on?' on':''}" data-ct="${i}" title="${esc(t.c.name)}${t.kind==='other'?' (view only)':''}"><span class="cav"${av?` style="background-image:url(${av})"`:''}>${av?'':esc((t.c.name||'?').trim().charAt(0).toUpperCase())}</span><span>${esc(t.c.name||'Character')}</span>${t.kind==='own'?'<small>you</small>':t.c.ownerName?`<small>${esc(t.c.ownerName)}</small>`:t.kind==='other'?'<small>view</small>':''}</button>`}).join('');
+  if(L.chars.length>1||L.maps.length||(NET.role==='host'&&L.chars.length)){s=L.chars.map((t,i)=>{const av=charAvatar(t.c),on=cur==='pchar'&&PC.c&&PC.c.id===t.c.id;return `<button class="ctab${on?' on':''}" data-ct="${i}" title="${esc(t.c.name)}${t.kind==='other'?' (view only)':''}"><span class="cav"${av?` style="background-image:url(${av})"`:''}>${av?'':esc((t.c.name||'?').trim().charAt(0).toUpperCase())}</span><span>${esc(t.c.name||'Character')}</span>${t.kind==='own'?'<small>you</small>':t.c.ownerName?`<small>${esc(t.c.ownerName)}</small>`:t.kind==='other'?'<small>view</small>':''}</button>`}).join('');
     if(L.maps.length)s+='<span class="ctsep"></span><span class="ctlab">Maps</span>'+L.maps.map(m=>`<button class="ctab map${cur==='pmap'&&PM.map&&PM.map.id===m.id?' on':''}${m.shown===false?' hid':''}" data-cm="${m.id}" title="${esc(m.name)}${m.shown===false?' (hidden from players)':''}"><span class="cav"${m.thumb?` style="background-image:url(${m.thumb})"`:''}>${m.thumb?'':MAPICO}</span><span>${esc(m.name)}</span></button>`).join('')}
   $$('.ctabs').forEach(el=>el.innerHTML=s)}
 ['#pc-tabs','#pm-tabs'].forEach(sel=>$(sel).addEventListener('click',e=>{const b=e.target.closest('[data-ct],[data-cm]');if(!b||!CTL)return;rtip.style.display='none';
@@ -2166,7 +2181,7 @@ $('#wd-chclear').onclick=()=>{if(!W)return;confirmBox('Clear the change log?','R
 async function joinGame(code){code=String(code||'').trim().toLowerCase();if(!code)return;if(NET.role==='player'&&NET.code===code&&NET.conn)return;
   show('join');$('#jn-code').textContent=code;$('#jn-msg').textContent='Connecting to the game…';$('#jn-retry').hidden=true;$('#jn-login').hidden=true;
   try{const conn=await TRANSPORT().join(code);Object.assign(NET,{role:'player',code,conn,edit:false,roster:[],account:null});
-    conn.onData(playerMsg);conn.onClose(()=>{if(NET.conn===conn){NET.conn=null;netChip();toast('Disconnected from the game');if(cur==='join')$('#jn-msg').textContent='Disconnected.'}});conn.send({t:'hello'});$('#jn-msg').textContent='Connected. Loading the world…';netChip()}
+    conn.onData(playerMsg);conn.onClose(()=>{if(NET.conn===conn){NET.conn=null;netChip();toast('Disconnected from the game');if(cur==='join')$('#jn-msg').textContent='Disconnected.'}});conn.send({t:'hello',v:2});$('#jn-msg').textContent='Connected. Waiting for the writer…';netChip()}
   catch(e){$('#jn-msg').textContent=e.message||String(e);$('#jn-retry').hidden=false}}
 function playerMsg(m){if(!m||!m.t)return;
   if(m.t==='world'){const w=m.world;w.assets=w.assets||{};migrateWorld(w);const was=PW&&PW.id;PW=w;PREVIEW=false;NET.worldId=w.id;try{kv('readwrite','hosted:'+w.id,w)}catch(_){}
