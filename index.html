@@ -951,10 +951,11 @@ function xpCost(r,L){const c=r.xp.costs.length?r.xp.costs:[50];if(L<=c.length)re
 function levelInfo(r,xp){let L=0,left=Math.max(0,+xp||0);const mx=+r.xp.max||100;while(L<mx){const need=xpCost(r,L+1);if(left<need)return{level:L,into:left,need};left-=need;L++}return{level:mx,into:0,need:0,top:true}}
 function xpForLevel(r,L){let t=0;for(let i=1;i<=L;i++)t+=xpCost(r,i);return t}
 function capFor(r,s,level){const c=r.caps[s.cap||'std']||r.caps.std;return(+c.base||0)+(+c.step||0)*Math.floor(level/(+c.every||10))}
-function rcalc(r,rp){rp=rp||{};const o={d:{},res:{},pool:{magic:0,body:0},used:{magic:0,body:0}};
+function rcalc(r,rp){rp=rp||{};const o={d:{},res:{},pool:{magic:0,body:0},used:{magic:0,body:0},gl:{}};
   (r.disciplines||[]).forEach(d=>{const li=levelInfo(r,(rp.xp||{})[d.id]),lv=(rp.lv||{})[d.id]||{},tr=(rp.tr||{})[d.id]||{},gained=li.level;let used=0;const st={};
     d.stats.forEach(s=>{const L=+lv[s.id]||0,T=+tr[s.id]||0;used+=L;st[s.id]={L,T,P:L+T,cap:capFor(r,s,li.level)}});
-    o.d[d.id]=Object.assign({},li,{gained,used,free:Math.max(0,gained-used),st,xp:+((rp.xp||{})[d.id])||0});if(o.pool[d.gives]!=null)o.pool[d.gives]+=gained});
+    o.d[d.id]=Object.assign({},li,{gained,used,free:Math.max(0,gained-used),st,xp:+((rp.xp||{})[d.id])||0});if(o.pool[d.gives]!=null)(o.gl[d.gives]=o.gl[d.gives]||[]).push(gained)});
+  Object.keys(o.pool).forEach(g=>{const a=o.gl[g]||[],m=(r.poolMode||{})[g]||(g==='body'?'min':'sum');o.pool[g]=a.length?(m==='min'?Math.min(...a):a.reduce((x,y)=>x+y,0)):0});
   const tot=(d,s)=>o.d[d]&&o.d[d].st[s]?o.d[d].st[s].P:0;
   (r.resources||[]).forEach(x=>{const sp=x.levelable?(+(rp.sp||{})[x.id]||0):0;if(x.levelable&&o.used[x.group]!=null)o.used[x.group]+=sp;
     const sum=(x.from||[]).reduce((a,f)=>a+tot(f.d,f.s)*(+f.k||1),0),manual=(rp.mx||{})[x.id];
@@ -1963,7 +1964,7 @@ pmStage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(PM,pmStage,applyP
 $('#pm-zin').onclick=()=>zoomCenter(PM,pmStage,applyPM,1.25);$('#pm-zout').onclick=()=>zoomCenter(PM,pmStage,applyPM,.8);$('#pm-fit').onclick=fitPM;
 
 /* ================= RULES EDITOR (writer) ================= */
-function ensureRules(w){if(!w.rules)w.rules=defaultRules();return w.rules}
+function ensureRules(w){if(!w.rules)w.rules=defaultRules();w.rules.poolMode=Object.assign({magic:'sum',body:'min'},w.rules.poolMode);return w.rules}
 screens.rules={enter(){ensureRules(W);$('#ru-world').textContent=W.name;renderRulesEd()}};
 function statOpts(r,d,sel){const D=r.disciplines.find(x=>x.id===d);return(D?D.stats:[]).map(s=>`<option value="${s.id}"${s.id===sel?' selected':''}>${esc(s.name)}</option>`).join('')}
 function formulaText(r,x){const nm=f=>{const D=r.disciplines.find(q=>q.id===f.d),S=D&&D.stats.find(q=>q.id===f.s);return(S?S.name:'?')+(+f.k!==1?` × ${f.k}`:'')};
@@ -1982,10 +1983,11 @@ function renderRulesEd(){const r=ensureRules(W);const N=(p,v,st)=>`<input type="
     <p class="tip">Every character starts each sublevel at level 0. Each level gained gives one point to put into a stat of that sublevel; the cap limits how many points one stat can take.</p>
     <table class="rutab"><tr><th>Level</th><th>XP to next level</th><th>Total XP to reach it</th><th>Stat cap</th><th>Slow cap</th></tr>${rows.join('')}</table></div>
   <div class="rucard"><h2>Sublevels</h2><p class="tip" style="margin-top:0">Each sublevel has its own XP, level and stats. Rows on the card: L = points the player put in, T = training the writer gives, Total = both.</p>
-    ${r.disciplines.map((d,i)=>`<div class="rusub" style="--dc:${d.color}"><div class="ruhead">${T(`disciplines.${i}.name`,d.name)}<input type="color" data-rp="disciplines.${i}.color" value="${d.color}"><select data-rp="disciplines.${i}.gives"><option value=""${!d.gives?' selected':''}>Levels give stat points only</option><option value="magic"${d.gives==='magic'?' selected':''}>Each level also gives a magic energy level</option><option value="body"${d.gives==='body'?' selected':''}>Each level also gives a body property level</option></select><button class="x" data-rudeld="${i}" title="Delete sublevel">×</button></div>
+    ${r.disciplines.map((d,i)=>`<div class="rusub" style="--dc:${d.color}"><div class="ruhead">${T(`disciplines.${i}.name`,d.name)}<input type="color" data-rp="disciplines.${i}.color" value="${d.color}"><select data-rp="disciplines.${i}.gives"><option value=""${!d.gives?' selected':''}>Levels give stat points only</option><option value="magic"${d.gives==='magic'?' selected':''}>Also counts toward magic energy levels</option><option value="body"${d.gives==='body'?' selected':''}>Also counts toward body property levels</option></select><button class="x" data-rudeld="${i}" title="Delete sublevel">×</button></div>
       <div class="rusubb">${ruImg(`disciplines.${i}.img`,d.img)}<div><table class="rutab"><tr><th>Stat</th><th>Short</th><th>Cap</th><th>Roll</th><th></th></tr>${d.stats.map((s,j)=>`<tr><td>${T(`disciplines.${i}.stats.${j}.name`,s.name)}</td><td>${T(`disciplines.${i}.stats.${j}.short`,s.short)}</td><td><select data-rp="disciplines.${i}.stats.${j}.cap"><option value="std"${s.cap!=='slow'?' selected':''}>Normal</option><option value="slow"${s.cap==='slow'?' selected':''}>Slow</option></select></td><td><select data-rp="disciplines.${i}.stats.${j}.die">${[20,12,10,8,6,4].map(n=>`<option value="${n}"${statDie(s)===n?' selected':''}>1d${n} + 1d(Total)</option>`).join('')}</select></td><td><button class="x" data-rudels="${i}|${j}" title="Delete stat">×</button></td></tr>`).join('')}</table><button class="btn sm" data-ruadds="${i}">+ Add stat</button></div></div></div>`).join('')}
     <button class="btn pri" data-ruaddd>+ New sublevel</button></div>
   <div class="rucard"><h2>Magic energies and body properties</h2><p class="tip" style="margin-top:0">Levels from sublevels set to give magic or body levels can be spent here by the player. Each has Current (spent while casting), MAX and Levels spent.</p>
+    <div class="rugrid3">${['magic','body'].map(g=>{const ds=r.disciplines.filter(d=>d.gives===g).map(d=>d.name),m=(r.poolMode||{})[g]||(g==='body'?'min':'sum');return `<label class="m"><span>${GROUP_NAMES[g]}: levels to spend come from ${ds.length?esc(ds.join(' and ')):'no sublevel yet'}</span><select data-rp="poolMode.${g}"><option value="sum"${m==='sum'?' selected':''}>1 for every level gained in any of them</option><option value="min"${m==='min'?' selected':''}>1 only when each of them has gained a level</option></select></label>`}).join('')}</div>
     ${r.resources.map((x,i)=>`<div class="rusub" style="--dc:${x.color}"><div class="ruhead">${T(`resources.${i}.name`,x.name)}<input type="color" data-rp="resources.${i}.color" value="${x.color}"><select data-rp="resources.${i}.group"><option value="magic"${x.group==='magic'?' selected':''}>Magic energy</option><option value="body"${x.group==='body'?' selected':''}>Body property</option></select><button class="x" data-rudelr="${i}" title="Delete">×</button></div>
       <div class="rusubb">${ruImg(`resources.${i}.img`,x.img)}<div>
         <div class="rugrid3"><label class="f chk"><span>Can be leveled</span><input type="checkbox" data-rp="resources.${i}.levelable"${x.levelable?' checked':''}></label>${x.levelable?`<label class="m"><span>Each level adds</span>${N(`resources.${i}.perLevel`,x.perLevel)}</label><label class="m"><span>Stats are</span><select data-rp="resources.${i}.mode"><option value="add"${x.mode!=='mul'?' selected':''}>added</option><option value="mul"${x.mode==='mul'?' selected':''}>multiplied</option></select></label>`:''}</div>
@@ -2083,7 +2085,7 @@ function tipFor(key){const r=PW&&PW.rules;if(!r)return'';const p=key.split(':'),
   const d=r.disciplines.find(x=>x.id===p[1]);
   if(d&&['st','lv','free','xp','xpn'].includes(p[0])){const x=o.d[d.id],pct=x.need?Math.round(x.into/x.need*100):100;
     return `<b style="color:${d.color}">${esc(d.name)}</b><div class="tl">Level ${x.level} of ${r.xp.max}</div><div class="xpbar"><i style="width:${pct}%"></i></div><div>${x.top?'Highest level reached':`${x.into.toLocaleString()} / ${x.need.toLocaleString()} XP · ${(x.need-x.into).toLocaleString()} more to level ${x.level+1}`}</div><div>Total XP: ${x.xp.toLocaleString()}</div>
-      <div class="${x.free?'tfree':''}">${x.free?`${x.free} level${x.free==1?'':'s'} to spend`:'No levels to spend'}</div><table>${d.stats.map(s=>{const v=x.st[s.id];return `<tr><td>${esc(s.name)}</td><td>L ${v.L}</td><td>T ${v.T}</td><td><b>${v.P}</b></td><td class="muted">cap ${v.cap}</td></tr>`}).join('')}</table>${d.gives?`<div class="muted">Each level also gives a ${d.gives==='magic'?'magic energy':'body property'} level.</div>`:''}`}
+      <div class="${x.free?'tfree':''}">${x.free?`${x.free} level${x.free==1?'':'s'} to spend`:'No levels to spend'}</div><table>${d.stats.map(s=>{const v=x.st[s.id];return `<tr><td>${esc(s.name)}</td><td>L ${v.L}</td><td>T ${v.T}</td><td><b>${v.P}</b></td><td class="muted">cap ${v.cap}</td></tr>`}).join('')}</table>${d.gives?`<div class="muted">Also counts toward ${d.gives==='magic'?'magic energy':'body property'} levels.</div>`:''}`}
   const x=r.resources.find(q=>q.id===p[1]);
   if(p[0]==='res'&&x){const v=o.res[x.id];return `<b style="color:${x.color}">${esc(x.name)}</b><div class="tl">${v.cur}${v.hasMax?' / '+v.max:''}</div>${x.levelable?`<div>Levels spent: ${v.sp}</div><div class="${o.free[x.group]?'tfree':''}">${o.free[x.group]} ${x.group==='magic'?'magic':'body'} level${o.free[x.group]==1?'':'s'} to spend</div>`:''}<div class="muted">${esc(formulaText(r,x))}</div>`}
   if(p[0]==='pool')return `<b>${GROUP_NAMES[p[1]]}</b><div class="tl">${o.free[p[1]]} to spend</div>`;
@@ -2430,7 +2432,7 @@ window.addEventListener('blur',()=>{spaceDown=false;cStage.classList.remove('pan
 window.addEventListener('beforeunload',()=>{if(ME.map)makeThumb();flush()});
 
 /* ================= new version notice ================= */
-const BUILD='2026-12-09.10';
+const BUILD='2026-12-09.11';
 async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||$('#updbar'))return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD){const b=h('<div class="updbar" id="updbar" role="status">A new version of PollyMorph is out. <button class="btn sm pri">Reload now</button></div>');$('button',b).onclick=()=>location.reload();document.body.append(b)}}catch(e){}}
 setTimeout(checkUpdate,15000);setInterval(checkUpdate,90000);
