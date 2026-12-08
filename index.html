@@ -346,6 +346,48 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
 .hint{border-radius:0;background:rgba(10,14,26,.92);border-color:#5d2700;clip-path:var(--cut)}
 .stage{background-color:#020307}
 .ptb label{color:#d9b48a}
+
+/* ===== rules & character ===== */
+.bhint{font:600 .5em/1 Inter,sans-serif;color:rgba(63,214,255,.75);letter-spacing:.02em;white-space:nowrap}
+.lvplus{position:absolute;right:3%;top:6%;width:.62em;height:.62em;border-radius:50%;background:#28d35c;color:#04210d;font:800 .55em/1.15 Inter,sans-serif;text-align:center;box-shadow:0 0 .35em #28d35c;pointer-events:none;animation:plusp 1.6s ease-in-out infinite}
+@keyframes plusp{50%{box-shadow:0 0 .7em #28d35c}}
+@media (prefers-reduced-motion:reduce){.lvplus{animation:none}}
+#pc-stage .it-group{pointer-events:none}#pc-stage .it-group>.it{pointer-events:auto}
+#pc-stage .can-up{cursor:pointer;box-shadow:inset 0 0 0 2px rgba(40,211,92,.65)}
+#pc-stage .it-box[data-bind]:not(.can-up){cursor:help}
+.glow .nval{color:#3dff7a!important;text-shadow:0 0 8px #28d35c}
+.tshadow{text-shadow:0 0 3px #000,0 0 2px #000,0 1px 1px #000}
+.rtip{position:fixed;z-index:300;display:none;max-width:340px;background:rgba(8,12,24,.97);border:1px solid var(--acc);padding:10px 12px;font-size:13px;line-height:1.45;pointer-events:none;clip-path:var(--cut);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.rtip .tl{font:700 26px/1.1 var(--hand);color:var(--ink)}.rtip table{border-collapse:collapse;margin:6px 0;width:100%}.rtip td{padding:1px 6px 1px 0;white-space:nowrap}
+.tfree{color:#3dff7a;font-weight:600}
+.xpbar{height:7px;background:#1a2340;border:1px solid #5d2700;margin:5px 0 3px;overflow:hidden}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#f08400,#ffc24f)}
+.rpd{border:1px solid #3a1a03;border-left:3px solid var(--dc,var(--acc));padding:8px 8px 6px;margin:8px 0;background:#0b1020;transition:background .3s}
+.rpd.flash{background:#1e2a10}
+.rph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rph b{font:700 21px/1 var(--hand);color:var(--dc,var(--acc));flex:1}
+.rplv{font-size:12.5px;color:var(--ink)}.rpfree{font-size:12px;font-weight:600;color:#04210d;background:#28d35c;padding:1px 7px}
+.rpxp{font-size:12px;color:var(--mute)}
+.rpgm{display:flex;gap:6px;align-items:center;margin:6px 0;font-size:12px;color:var(--mute)}.rpgm label{display:flex;gap:4px;align-items:center}.rpgm input{width:80px}
+.rpt{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}.rpt th{font-size:11px;color:var(--mute);font-weight:500;text-align:center}.rpt td{padding:2px 3px;text-align:center}.rpt td:first-child{text-align:left}.rpt td small{color:var(--mute);font-size:10.5px;margin-left:4px}
+.rpt input{width:52px;height:26px;text-align:center;padding:2px}
+.rlc{white-space:nowrap}.rlc span{display:inline-block;min-width:18px}
+.rb{width:22px;height:22px;border:1px solid #6b3200;background:#0d1324;color:var(--ink);cursor:pointer;font-weight:700;padding:0;line-height:1;margin:0 2px;vertical-align:middle}
+.rb.plus{background:#28d35c;color:#04210d;border-color:#1b8f3e;box-shadow:0 0 6px rgba(40,211,92,.6)}
+.rpr{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid #1d1408;font-size:13px}.rpr:first-of-type{border-top:0}
+.rpr .rpn{flex:1;color:var(--dc,var(--ink));font-weight:600}.rpr .pnum{width:122px}.rpr .pnum input{width:46px;height:28px;padding:2px}.rpr .pnum .btn{width:28px;height:28px}
+.rpm{min-width:40px;color:var(--mute)}.rps{font-size:12px;color:var(--mute);white-space:nowrap;display:flex;align-items:center;gap:2px}.rps input{width:56px;height:26px}
+.gmtip{color:#3fd6ff!important}
+.rucard{background:rgba(10,14,26,.9);border:1px solid #5d2700;padding:16px 18px;margin:0 0 18px;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px)}
+.rucard h2{font-size:36px;margin-bottom:8px}
+.rugrid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.rutab{border-collapse:collapse;margin:10px 0;font-size:13px}.rutab th{color:var(--mute);font-weight:500;text-align:left;padding:3px 10px 3px 0;font-size:12px}.rutab td{padding:3px 10px 3px 0}
+.rutab input,.rutab select{height:30px}
+.rusub{border:1px solid #3a1a03;border-left:4px solid var(--dc);padding:10px;margin:10px 0;background:#0b1020}
+.ruhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ruhead input[type=text]{font:700 22px/1 var(--hand);color:var(--dc);max-width:280px;height:36px}.ruhead input[type=color]{width:44px}.ruhead select{width:auto;flex:1;min-width:220px}
+.rusubb{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;margin-top:10px}
+.ruimg{display:flex;flex-direction:column;gap:6px}.ruimg>img,.ruimg>span{width:170px;height:120px;object-fit:contain;background:#02040a;border:1px solid #3a1a03;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:12px}
+.ruimg .btn{height:28px;font-size:12px;padding:0 8px}
+.rufrom{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}.rufrom select{width:auto;min-width:150px}.rufrom input[type=number]{width:70px}.rufrom span{color:var(--mute);font-size:12.5px}
+@media(max-width:700px){.rusubb{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -378,7 +420,7 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
     <div class="note" id="pw-preview" hidden>Preview: this is how players will see your local copy of the world.</div>
     <div class="pagehead"><h1 id="pw-name"></h1></div>
     <p class="lede" id="pw-desc" style="margin-top:0;white-space:pre-wrap"></p>
-    <div class="sechead"><h2>Your characters</h2><button class="btn pri" id="pw-newchar">New character</button></div>
+    <div class="sechead"><h2>Your characters</h2><button class="btn" id="pw-impchar">Import character</button><button class="btn pri" id="pw-newchar">New character</button></div>
     <div class="grid" id="pw-chars"></div>
     <div class="sechead"><h2>Maps</h2></div>
     <div class="grid" id="pw-maps"></div>
@@ -392,6 +434,8 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
     <input class="title-in" id="pc-name" aria-label="Character name">
     <div class="sp"></div>
     <div class="grp"><button class="btn sm" id="pc-zout">−</button><span class="zl" id="pc-zl">100%</span><button class="btn sm" id="pc-zin">+</button><button class="btn sm" id="pc-fit">Fit</button></div>
+    <button class="btn sm" id="pc-gm" hidden title="Writer controls: change XP, training and everything">Writer controls</button>
+    <button class="btn sm" id="pc-export">Export</button>
     <button class="btn sm" id="pc-copy">Copy as text</button>
     <span class="pstatus"></span>
   </header>
@@ -422,6 +466,15 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
     <div class="r2" style="margin-top:8px"><label class="m"><span>Owner</span><input type="text" id="g-owner"></label><label class="m"><span>Repository</span><input type="text" id="g-repo"></label></div>
     <div class="btns" style="margin-top:14px"><button class="btn pri" id="g-go">Sign in</button></div>
     <p id="g-msg" class="muted"></p>
+  </div>
+</section>
+
+<!-- RULES -->
+<section class="screen scroll-screen" id="scr-rules" hidden>
+  <div class="page">
+    <div class="crumb"><button data-go="world" id="ru-world">World</button> / Rules</div>
+    <div class="pagehead"><h1>Rules: levels and energies</h1><span class="status"></span><button class="btn" id="ru-reset">Reset to default</button></div>
+    <div id="ru-body"></div>
   </div>
 </section>
 
@@ -480,6 +533,7 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
     <div class="pagehead">
       <input class="wname" id="wd-name" aria-label="World name">
       <span class="status"></span>
+      <button class="btn" id="wd-rules">Rules: levels and energies</button>
       <button class="btn" id="wd-preview">Preview as player</button>
       <button class="btn" id="wd-export">Export world</button>
       <button class="btn pri" id="wd-publish">Publish to players</button>
@@ -487,6 +541,8 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
     <textarea class="wdesc" id="wd-desc" placeholder="Describe the world: its tone, setting, the hook for your players…" rows="3"></textarea>
     <div class="sechead"><h2>Player card templates</h2><button class="btn pri" id="wd-newcard">New card template</button></div>
     <div class="grid" id="wd-cards"></div>
+    <div class="sechead"><h2>Characters</h2><button class="btn" id="wd-impchar">Import character</button><button class="btn pri" id="wd-newchar">New character</button></div>
+    <div class="grid" id="wd-chars"></div>
     <div class="sechead"><h2>Maps</h2><button class="btn pri" id="wd-newmap">New map</button></div>
     <div class="grid" id="wd-maps"></div>
   </div>
@@ -562,7 +618,7 @@ function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open('wo
 async function kv(mode,key,val){idbP=idbP||idbOpen();const db=await idbP;return new Promise((res,rej)=>{const st=db.transaction('kv',mode).objectStore('kv');const rq=mode==='readonly'?st.get(key):st.put(val,key);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error)})}
 const saveHooks=[];let saveT;
 function setStatus(s){$$('.status').forEach(e=>e.textContent=s)}
-function save(){if(W&&['world','card','map'].includes(cur))W.modified=Date.now();clearTimeout(saveT);setStatus('Saving…');saveT=setTimeout(flush,600)}
+function save(){if(W&&['world','card','map','rules'].includes(cur))W.modified=Date.now();clearTimeout(saveT);setStatus('Saving…');saveT=setTimeout(flush,600)}
 async function flush(){clearTimeout(saveT);saveHooks.forEach(f=>{try{f()}catch(e){}});try{await kv('readwrite','db',DB);setStatus('All changes saved in this browser')}catch(e){setStatus('Browser storage unavailable: export your world to keep it')}}
 
 /* ================= modal ================= */
@@ -703,21 +759,88 @@ function layoutRects(t){const L=t.layout,m=L.margin,g=L.gap,W=t.w-2*m,H=t.h-2*m;
     default:return[]}
 }
 function fitCSS(f){return{cover:'background-size:cover;background-position:center;background-repeat:no-repeat',contain:'background-size:contain;background-position:center;background-repeat:no-repeat',stretch:'background-size:100% 100%',tile:'background-size:auto;background-repeat:repeat'}[f]||''}
+/* ================= RULES: sublevels, XP, stats, energies, body properties ================= */
+const st_=(id,name,short,cap)=>({id,name,short,cap:cap||'std'});
+function defaultRules(){return{v:1,
+  xp:{costs:[50,100,200],growth:1.5,max:100},
+  caps:{std:{base:10,step:5,every:10},slow:{base:1,step:1,every:10}},
+  disciplines:[
+    {id:'combat',name:'Physical Combat',color:'#e0532c',gives:'body',img:null,stats:[st_('atk','Attack Power','PWR'),st_('def','Defense','DEF'),st_('spd','Speed','SPD'),st_('rea','Reaction','REA'),st_('aim','Aim','AIM')]},
+    {id:'craft',name:'Crafting & Athletics',color:'#9a7b4f',gives:'body',img:null,stats:[st_('lift','Power of Lifting','PWR'),st_('end','Endurance','END'),st_('acc','Accuracy','ACC'),st_('flex','Flexibility','FLEX'),st_('obs','Observation','OBS')]},
+    {id:'know',name:'Knowledge & Rituals',color:'#3fa9ff',gives:'magic',img:null,stats:[st_('speech','Speech','SPEECH'),st_('sf','Soul Flow','S.F.'),st_('int','Intelligence','INT'),st_('ins','Insight','INS','slow'),st_('faith','Faith','FAITH')]},
+    {id:'social',name:'Socialism',color:'#c77dff',gives:'',img:null,stats:[st_('lie','Lying','LIE'),st_('con','Convince','CON'),st_('perf','Performance','PERF'),st_('char','Charisma','CHAR')]},
+    {id:'magic',name:'Battle Magic',color:'#ff7a1a',gives:'magic',img:null,stats:[st_('aim','Aim','AIM'),st_('sce','Magic Science','SCE'),st_('cre','Creation','CRE'),st_('res','Resistance','RES'),st_('ap','Ability Power','AP')]}],
+  resources:[
+    {id:'mana',name:'Mana',group:'magic',perLevel:1,levelable:true,mode:'add',from:[{d:'know',s:'sf',k:1}],color:'#3fd0e0',img:null},
+    {id:'nature',name:'Nature Essence',group:'magic',perLevel:4,levelable:true,mode:'mul',from:[{d:'know',s:'ins',k:1}],color:'#5cc93b',img:null},
+    {id:'void',name:'The Void',group:'magic',perLevel:2,levelable:true,mode:'add',from:[{d:'magic',s:'ap',k:1},{d:'magic',s:'cre',k:1}],color:'#5a4dff',img:null},
+    {id:'div',name:'Divinity',group:'magic',perLevel:2,levelable:true,mode:'add',from:[{d:'know',s:'faith',k:2}],color:'#ffe58a',img:null},
+    {id:'will',name:'Willpower',group:'magic',perLevel:2,levelable:true,mode:'add',from:[{d:'know',s:'int',k:2}],color:'#8a4dff',img:null},
+    {id:'corr',name:'Corruption',group:'magic',perLevel:2,levelable:true,mode:'add',from:[{d:'social',s:'lie',k:2},{d:'magic',s:'sce',k:2}],color:'#e0202c',img:null},
+    {id:'hp',name:'HP',group:'body',perLevel:2,levelable:true,mode:'add',from:[{d:'combat',s:'atk',k:2},{d:'craft',s:'lift',k:2},{d:'combat',s:'def',k:2}],color:'#ff3030',img:null},
+    {id:'stamina',name:'Stamina',group:'body',perLevel:2,levelable:true,mode:'add',from:[{d:'craft',s:'end',k:2}],color:'#7ee03a',img:null},
+    {id:'charge',name:'Charge',group:'body',perLevel:4,levelable:true,mode:'add',from:[{d:'craft',s:'end',k:4}],color:'#ffe23a',img:null},
+    {id:'sotress',name:'Sotress',group:'body',perLevel:4,levelable:true,mode:'add',from:[{d:'combat',s:'rea',k:1},{d:'craft',s:'flex',k:1}],color:'#d9d9d9',img:null},
+    {id:'ventorull',name:'Ventorull',group:'body',perLevel:1,levelable:true,mode:'add',from:[{d:'craft',s:'end',k:1},{d:'combat',s:'def',k:1}],color:'#3affb0',img:null},
+    {id:'infection',name:'Infection',group:'body',perLevel:0,levelable:false,mode:'add',from:[],color:'#ff6a1a',img:null},
+    {id:'durability',name:'Durability',group:'body',perLevel:0,levelable:false,mode:'add',from:[],color:'#b8b8c8',img:null}],
+  attrs:[{id:'luck',name:'Luck'},{id:'app',name:'Appearance'}]}}
+const GROUP_NAMES={magic:'Magic energies',body:'Body properties'};
+function xpCost(r,L){const c=r.xp.costs.length?r.xp.costs:[50];if(L<=c.length)return +c[L-1];let v=+c[c.length-1];for(let i=c.length;i<L;i++)v=Math.round(v*(+r.xp.growth||1.5));return v}
+function levelInfo(r,xp){let L=1,left=Math.max(0,+xp||0);const mx=+r.xp.max||100;while(L<mx){const need=xpCost(r,L);if(left<need)return{level:L,into:left,need};left-=need;L++}return{level:mx,into:0,need:0,top:true}}
+function xpForLevel(r,L){let t=0;for(let i=1;i<L;i++)t+=xpCost(r,i);return t}
+function capFor(r,s,level){const c=r.caps[s.cap||'std']||r.caps.std;return(+c.base||0)+(+c.step||0)*Math.floor(level/(+c.every||10))}
+function rcalc(r,rp){rp=rp||{};const o={d:{},res:{},pool:{magic:0,body:0},used:{magic:0,body:0}};
+  (r.disciplines||[]).forEach(d=>{const li=levelInfo(r,(rp.xp||{})[d.id]),lv=(rp.lv||{})[d.id]||{},tr=(rp.tr||{})[d.id]||{},gained=li.level-1;let used=0;const st={};
+    d.stats.forEach(s=>{const L=+lv[s.id]||0,T=+tr[s.id]||0;used+=L;st[s.id]={L,T,P:L+T,cap:capFor(r,s,li.level)}});
+    o.d[d.id]=Object.assign({},li,{gained,used,free:Math.max(0,gained-used),st,xp:+((rp.xp||{})[d.id])||0});if(o.pool[d.gives]!=null)o.pool[d.gives]+=gained});
+  const tot=(d,s)=>o.d[d]&&o.d[d].st[s]?o.d[d].st[s].P:0;
+  (r.resources||[]).forEach(x=>{const sp=x.levelable?(+(rp.sp||{})[x.id]||0):0;if(x.levelable&&o.used[x.group]!=null)o.used[x.group]+=sp;
+    const sum=(x.from||[]).reduce((a,f)=>a+tot(f.d,f.s)*(+f.k||1),0),manual=(rp.mx||{})[x.id];
+    let max=x.levelable?sp*(+x.perLevel||0):(+manual||0);max=x.mode==='mul'?max*sum:max+sum;
+    const hasMax=x.levelable||(x.from||[]).length||nn(manual),c=(rp.cur||{})[x.id];
+    o.res[x.id]={sp,max,hasMax,cur:c==null||c===''?(hasMax?max:0):(hasMax?Math.min(+c,max):+c),sum}});
+  o.free={magic:Math.max(0,o.pool.magic-o.used.magic),body:Math.max(0,o.pool.body-o.used.body)};return o}
+function bindVal(r,o,rp,key){const p=key.split(':');
+  if(p[0]==='st'){const d=o.d[p[1]],s=d&&d.st[p[2]];if(!s)return{v:0};return{v:s[p[3]]||0,plus:p[3]==='L'&&d.free>0&&s.L<s.cap}}
+  if(p[0]==='lv')return{v:o.d[p[1]]?o.d[p[1]].level:0};
+  if(p[0]==='free')return{v:o.d[p[1]]?o.d[p[1]].free:0,glow:o.d[p[1]]&&o.d[p[1]].free>0};
+  if(p[0]==='xp')return{v:o.d[p[1]]?o.d[p[1]].into:0};
+  if(p[0]==='xpn')return{v:o.d[p[1]]?o.d[p[1]].need:0};
+  if(p[0]==='res'){const x=o.res[p[1]],def=(r.resources||[]).find(q=>q.id===p[1]);if(!x)return{v:0};return{v:x[p[2]]||0,plus:p[2]==='sp'&&def&&def.levelable&&o.free[def.group]>0}}
+  if(p[0]==='pool')return{v:o.free[p[1]]||0,glow:(o.free[p[1]]||0)>0};
+  if(p[0]==='at')return{v:+((rp.at||{})[p[1]])||0};
+  return{v:0}}
+function bindChoices(r){const o=[['','Not linked (players type it)']];if(!r)return o;
+  (r.disciplines||[]).forEach(d=>{o.push([`lv:${d.id}`,`${d.name} › Current level`],[`free:${d.id}`,`${d.name} › Levels to spend`],[`xp:${d.id}`,`${d.name} › XP in this level`],[`xpn:${d.id}`,`${d.name} › XP needed`]);
+    d.stats.forEach(s=>o.push([`st:${d.id}:${s.id}:L`,`${d.name} › ${s.name} › Leveled (L)`],[`st:${d.id}:${s.id}:T`,`${d.name} › ${s.name} › Training (T)`],[`st:${d.id}:${s.id}:P`,`${d.name} › ${s.name} › Total`]))});
+  (r.resources||[]).forEach(x=>{o.push([`res:${x.id}:cur`,`${x.name} › Current`],[`res:${x.id}:max`,`${x.name} › MAX`]);if(x.levelable)o.push([`res:${x.id}:sp`,`${x.name} › Levels spent`])});
+  o.push(['pool:magic','Magic energy levels to spend'],['pool:body','Body property levels to spend']);
+  (r.attrs||[]).forEach(a=>o.push([`at:${a.id}`,a.name]));return o}
+function bindShort(r,key){if(!r)return'';const p=key.split(':'),d=(r.disciplines||[]).find(x=>x.id===p[1]),x=(r.resources||[]).find(q=>q.id===p[1]),a=(r.attrs||[]).find(q=>q.id===p[1]);
+  if(p[0]==='st'&&d){const s=d.stats.find(q=>q.id===p[2]);return s?`${s.short} ${p[3]==='P'?'Tot':p[3]}`:'?'}
+  return{lv:'Lvl',free:'Lvl up',xp:'XP',xpn:'XP need'}[p[0]]||(p[0]==='res'&&x?`${x.name.slice(0,4)} ${{cur:'cur',max:'max',sp:'lvl'}[p[2]]}`:p[0]==='pool'?'Pts':a?a.name:'?')}
+function applyRules(world,t,rp){const r=world&&world.rules;if(!r)return;const o=rcalc(r,rp||{});
+  t.items.forEach(g=>g.boxes&&g.boxes.forEach(b=>{if(!b.bind)return;const bv=bindVal(r,o,rp||{},b.bind);b.value=bv.v;b._plus=!!bv.plus;b._glow=!!bv.glow}))}
+function ruleImg(world,ri){const r=world&&world.rules;if(!r||!ri)return null;const L=ri.kind==='res'?r.resources:r.disciplines,x=(L||[]).find(q=>q.id===ri.id);return x&&x.img?world.assets[x.img]:null}
+let RENDER_HINT=null;
 const JC={left:'flex-start',center:'center',right:'flex-end'};
 function boxHTML(b){const num=b.kind==='number';
   const lab=b.showLabel?`<div class="blabel" style="color:${b.labelColor};font-size:${Math.max(10,R(b.size*.55))}px">${esc(b.label)}</div>`:'';let inner;
   if(num){const v=+b.value||0,hasMax=nn(b.max);let bar='';
     if(b.style==='bar'&&hasMax){const lo=nn(b.min)?+b.min:0,pct=+b.max>lo?clamp((v-lo)/(+b.max-lo)*100,0,100):0;bar=`<div class="nbar" style="background:${hexA(b.color,.15)}"><i style="width:${pct}%;background:${b.barColor}"></i></div>`}
-    inner=`<div class="nval" style="justify-content:${JC[b.align]||'center'}">${b.blankZero&&!v?'':esc(fmtNum(b,v))}${b.style==='bar'&&hasMax?`<small>/ ${esc(String(b.max))}</small>`:''}</div>${bar}`}
+    const hint=RENDER_HINT&&b.bind?`<span class="bhint">${esc(bindShort(RENDER_HINT,b.bind))}</span>`:'';
+    inner=`<div class="nval" style="justify-content:${JC[b.align]||'center'}">${hint||(b.blankZero&&!v&&!b._plus?'':esc(fmtNum(b,v)))}${b.style==='bar'&&hasMax?`<small>/ ${esc(String(b.max))}</small>`:''}</div>${bar}`}
   else if(b.kind==='picture')inner=b.img?`<div class="bpic" style="background-image:url(${b.img});background-size:${b.fit||'cover'}"></div>`:`<div class="bpic empty"><span>${esc(b.label||'Picture')}</span></div>`;
   else inner=`<div class="btext"${b.pitch>0?` style="line-height:${b.pitch}px"`:''}>${esc(b.text)}</div>`;
-  return `<div data-id="${b.id}" class="it it-box${num?' it-num':''}${b.kind==='picture'?' it-pic':''}${b.pitch>0?' ruled':''}${b.locked?' locked':''}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;background:${hexA(b.bg,b.bgOpacity)};border:${b.borderW}px solid ${b.borderColor};border-radius:${b.radius}px;color:${b.color};font-family:${fontCSS(b.font)};font-size:${b.size}px;text-align:${b.align};font-weight:${b.bold?700:400};font-style:${b.italic?'italic':'normal'}">${lab}${inner}</div>`}
+  if(b._plus)inner+='<span class="lvplus" title="Level up: click to add a point">+</span>';
+  return `<div data-id="${b.id}"${b.bind?` data-bind="${b.bind}"`:''} class="it it-box${num?' it-num':''}${b.kind==='picture'?' it-pic':''}${b.pitch>0?' ruled':''}${b.locked?' locked':''}${b._plus?' can-up':''}${b._glow?' glow':''}${b.shadow?' tshadow':''}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;background:${hexA(b.bg,b.bgOpacity)};border:${b.borderW}px solid ${b.borderColor};border-radius:${b.radius}px;color:${b.color};font-family:${fontCSS(b.font)};font-size:${b.size}px;text-align:${b.align};font-weight:${b.bold?700:400};font-style:${b.italic?'italic':'normal'}">${lab}${inner}</div>`}
 function itemHTML(world,it){const lk=it.locked?' locked':'';
   if(it.type==='text'){const st=`left:${it.x}px;top:${it.y}px;${it.auto?'':`width:${it.w}px;height:${it.h}px;`}transform:rotate(${it.rot||0}deg);opacity:${it.opacity??1};font-family:${fontCSS(it.font)};font-size:${it.size}px;color:${it.color};text-align:${it.align};font-weight:${it.bold?700:400};font-style:${it.italic?'italic':'normal'};line-height:${it.lh||1.2};letter-spacing:${it.ls||0}em;white-space:${it.auto?'pre':'pre-wrap'};${it.strokeW?`-webkit-text-stroke:${it.strokeW*2}px ${it.strokeColor};paint-order:stroke fill;`:''}${it.shadow?'text-shadow:0 2px 6px rgba(0,0,0,.55);':''}`;
     return `<div data-id="${it.id}" class="it it-text${lk}" style="${st}"><div class="ttext">${it.text?esc(it.text):'&#8203;'}</div></div>`}
   const base=`data-id="${it.id}" class="it it-${it.type}${lk}" style="left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px;transform:rotate(${it.rot||0}deg);opacity:${it.opacity??1};`;
   if(it.type==='btn')return `<div ${base}background:${hexA(it.bg,it.bgOpacity??1)};border:${it.borderW}px solid ${it.borderColor};border-radius:${it.radius}px;color:${it.color};font-family:${fontCSS(it.font)};font-size:${it.size}px;font-weight:${it.bold?700:400}"><span>${esc(it.label)}</span></div>`;
-  if(it.type==='image')return `<div ${base}"><img src="${world.assets[it.asset]||''}" draggable="false" alt="" style="transform:scale(${it.flipX?-1:1},${it.flipY?-1:1})"></div>`;
+  if(it.type==='image')return `<div ${base}"><img src="${(it.rimg&&ruleImg(world,it.rimg))||world.assets[it.asset]||''}" draggable="false" alt="" style="transform:scale(${it.flipX?-1:1},${it.flipY?-1:1})"></div>`;
   if(it.type==='orn')return `<div ${base}">${(ORN[it.orn]||ORN.star)(it.color)}</div>`;
   if(it.type==='shape')return `<div ${base}background:${hexA(it.fill,it.fillOpacity??1)};border:${it.strokeW}px solid ${it.stroke};border-radius:${it.shape==='ellipse'?'50%':it.radius+'px'}"></div>`;
   if(it.type==='group')return `<div ${base}background:${hexA(it.bg,it.bgOpacity)};border:${it.borderW}px solid ${it.borderColor};border-radius:${it.radius}px">${it.showTitle?`<div class="gtitle" style="color:${it.titleColor};font-family:${fontCSS(it.titleFont)};font-size:${it.titleSize}px">${esc(it.name)}</div>`:''}${it.boxes.map(boxHTML).join('')}</div>`;
@@ -757,7 +880,7 @@ function downloadText(fn,text){const dl=window.claude&&window.claude.use?window.
   dl.then(d=>{if(d)return d.save({filename:fn,data:text}).then(()=>toast('Saved '+fn),()=>toast('Download cancelled'));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=fn;document.body.append(a);a.click();a.remove()}).catch(()=>toast('Download blocked: use Copy instead'))}
 
 /* ================= WORLD ================= */
-screens.world={enter(){$('#wd-name').value=W.name;$('#wd-desc').value=W.desc||'';renderWorld();$('#wd-pub').innerHTML=pubBadge(W)}};
+screens.world={enter(){$('#wd-name').value=W.name;$('#wd-desc').value=W.desc||'';renderWorld();renderWdChars();$('#wd-pub').innerHTML=pubBadge(W)}};
 $('#wd-preview').onclick=()=>{flush();previewWorld(W)};
 $('#wd-publish').onclick=()=>publishDialog(W);
 $('#wd-name').oninput=e=>{W.name=e.target.value;save()};
@@ -815,7 +938,7 @@ function redo(){commitInline();if(!CE.fut.length)return;CE.hist.push(JSON.string
 function updUndo(){$('#c-undo').disabled=!CE.hist.length;$('#c-redo').disabled=!CE.fut.length}
 $('#c-undo').onclick=undo;$('#c-redo').onclick=redo;
 function renderAllCard(){$('#c-name').value=CE.tpl.name;renderTools();renderCard();renderProps();renderText();renderOpts()}
-function renderCard(){const t=CE.preview&&CE.pv?CE.pv:CE.tpl;CE.editing=null;syncAll(t);CE.rer=true;cWorld.innerHTML=cardHTML(W,t);CE.rer=false;
+function renderCard(){const t=CE.preview&&CE.pv?CE.pv:CE.tpl;CE.editing=null;syncAll(t);if(CE.preview)applyRules(W,t,{});RENDER_HINT=!CE.preview&&W.rules?W.rules:null;CE.rer=true;cWorld.innerHTML=cardHTML(W,t);CE.rer=false;RENDER_HINT=null;
   if(!CE.preview){$$('.it-text',cWorld).forEach(n=>{const f=findItem(n.dataset.id);if(f&&f.item.auto){f.item.w=n.offsetWidth;f.item.h=n.offsetHeight}});
     if(CE.sel){const el=cWorld.querySelector(`[data-id="${CE.sel}"]`),f=findItem(CE.sel);if(el){el.classList.add('sel');if(f&&!f.item.locked)el.insertAdjacentHTML('beforeend','<div class="hdl"></div>')}}}
   $('#c-dims').textContent=`${CE.tpl.w} × ${CE.tpl.h}px`;updUndo()}
@@ -944,6 +1067,7 @@ let ornColor='#8a6a3e';
 function renderTools(){const t=CE.tpl,L=t.layout,b=t.bg;
   cTools.innerHTML=`
   <div class="sec"><h4>Library</h4><div class="btns"><button class="btn sm pri" data-act="libins">Insert from library</button><button class="btn sm" data-act="libopen">Open Library</button></div><p class="tip" style="margin:0">To reuse something, select it and click “Save to library” in the bar above.</p></div>
+  <div class="sec"><h4>Rules</h4><div class="btns"><button class="btn sm pri" data-act="lvblock">Level block</button><button class="btn sm" data-act="enblock">Energy block</button><button class="btn sm" data-act="rulesed">Edit rules</button></div><p class="tip" style="margin:0">Blocks are linked to your world's rules. Any number bar can also be linked in Properties.</p></div>
   <div class="sec"><h4>Text and numbers</h4><div class="btns"><button class="btn sm pri" data-act="ttool">Text tool (T)</button><button class="btn sm" data-act="group">Text group</button><button class="btn sm" data-act="box">Text box</button><button class="btn sm" data-act="num">Number bar</button><button class="btn sm" data-act="pic">Picture box</button><button class="btn sm" data-act="pm">+ / − button</button><button class="btn sm" data-act="rules">Connections</button></div>
     <p class="tip">Boxes and number bars go into the selected group, or a new one. To put text on a picture, select the picture first.</p></div>
   <div class="sec"><h4>Images and decorations</h4>
@@ -971,6 +1095,9 @@ cTools.addEventListener('click',e=>{const a=e.target.closest('[data-act],[data-o
   if(a.dataset.orn){const k=a.dataset.orn,wide=['divider','banner'].includes(k),w=R(wide?s*.6:s*.2),hh=R(wide?(k==='divider'?s*.04:s*.14):s*.2);addItem({id:uid(),type:'orn',orn:k,color:ornColor,x:R(c.x-w/2),y:R(c.y-hh/2),w,h:hh,rot:0,opacity:1});return}
   switch(a.dataset.act){
     case 'libins':cardFromLibrary();break;
+    case 'lvblock':pickRuleThing('disc',addLevelBlock);break;
+    case 'enblock':pickRuleThing('res',addEnergyBlock);break;
+    case 'rulesed':show('rules');break;
     case 'libopen':show('library');break;
     case 'rules':CE.tab='rules';renderText();cWins[2].classList.remove('min');cWins[2].style.zIndex=++zTop;break;
     case 'ttool':setCTool('text');toast('Text tool: click the card to type, or drag to draw a text box');break;
@@ -1034,7 +1161,8 @@ function renderProps(){const f=CE.sel&&findItem(CE.sel);
   const boxLook=`<div class="sec"><h4>Look</h4>${F.sel('font','Font',it.font,fontOpts)}${F.numf('size','Size',it.size)}${F.sel('align','Align',it.align,ALIGNS)}<div class="r2">${F.chk('bold','Bold',it.bold)}${F.chk('italic','Italic',it.italic)}</div>${F.color('color','Text colour',it.color)}${F.color('labelColor','Name colour',it.labelColor)}${F.color('bg','Fill',it.bg)}${F.range('bgOpacity','Fill opacity',it.bgOpacity,0,1,.05)}${F.color('borderColor','Border',it.borderColor)}<div class="r2">${F.num('borderW','Border width',it.borderW)}${F.num('radius','Radius',it.radius)}</div></div>`;
   const boxBtns=`<div class="btns"><button class="btn sm" data-act="selgroup">Select group</button><button class="btn sm" data-act="dup">Duplicate</button><button class="btn sm ghost" data-act="del">Delete</button></div>`;
   if(it.type==='box'&&it.kind==='number'){const p=f.parent;s=`<div class="sec"><h4>Number bar in “${esc(p.name)}”</h4>${F.text('label','Name',it.label)}${F.chk('showLabel','Show name',it.showLabel)}
-    <label class="f"><span>Value</span><input type="number" data-numval="${it.id}" value="${it.value}" step="any"></label>
+    ${W.rules?F.sel('bind','Linked to',it.bind||'',bindChoices(W.rules)):''}${it.bind?'<p class="tip" style="margin:0 0 6px">Linked to the rules: it shows the character\'s value, and hovering it shows details. Players spend points on it with the green +.</p>':`<label class="f"><span>Value</span><input type="number" data-numval="${it.id}" value="${it.value}" step="any"></label>`}
+    ${F.chk('shadow','Text shadow',it.shadow)}
     <div class="r4">${numN('min','Min',it.min)}${numN('max','Max',it.max)}${F.num('step','Step',it.step,'any')}</div>
     ${F.chk('showSign','Show + sign',it.showSign)}${F.chk('blankZero','Hide when 0',it.blankZero)}${F.sel('style','Display',it.style,[['number','Number'],['bar','Fill bar (needs Max)']])}${it.style==='bar'?F.color('barColor','Bar colour',it.barColor):''}
     <div class="btns"><button class="btn sm pri" data-act="pmbtns">Add + and − buttons</button></div><p class="tip" style="margin:0 0 6px">Position is relative to its group.</p>${geo(it)}</div>${linksHTML(it)}${boxLook}${boxBtns}`}
@@ -1060,7 +1188,7 @@ bindForm(cProps,()=>{const f=CE.sel&&findItem(CE.sel);return f&&f.item},(t,k)=>{
   if(it.kind==='number'&&['min','max'].includes(k))changeNum(CE.tpl,tplAcc(CE.tpl),it.id,it.value);
   if(k==='step')it.step=Math.abs(it.step)||1;
   renderCard();save();renderOpts();
-  if(['label','name','text'].includes(k))renderText();if(['showTitle','style','auto','choiceSet'].includes(k))renderProps()},pushHist);
+  if(['label','name','text'].includes(k))renderText();if(['showTitle','style','auto','choiceSet','bind'].includes(k))renderProps();if(k==='bind')renderText()},pushHist);
 function onNumInput(inp,root){const v=parseFloat(inp.value);if(isNaN(v))return;changeNum(CE.tpl,tplAcc(CE.tpl),inp.dataset.numval,v);renderCard();save();
   $$('[data-numval]').forEach(x=>{if(x!==inp){const b=findBoxIn(CE.tpl,x.dataset.numval);if(b)x.value=b.value}})}
 cProps.addEventListener('focusin',e=>{if(e.target.matches('[data-lk],[data-numval]'))pushHist()});
@@ -1097,7 +1225,7 @@ function renderText(){const t=CE.tpl,groups=t.items.filter(i=>i.type==='group'),
   const tabs=`<div class="tabs"><button class="tg${CE.tab!=='rules'?' on':''}" data-tab="text">Text and numbers</button><button class="tg${CE.tab==='rules'?' on':''}" data-tab="rules">Connections${t.links.length?' ('+t.links.length+')':''}</button></div>`;
   if(CE.tab==='rules'){const nb=numBoxesOf(t);cText.innerHTML=`<div class="tphead">${tabs}</div>`+(nb.length<2?`<p class="muted">Add at least two number bars, then connect them here. Use “Number bar” in Card tools.</p>`
     :`<p class="tip" style="margin:4px 0 8px">Pick two number bars and what should happen. For example: If STR goes up by 1, then Carry weight changes by +15.</p>${t.links.map(l=>ruleRow(t,l)).join('')||'<p class="muted">No connections yet.</p>'}<button class="btn sm pri" data-act="newrule" style="width:100%;justify-content:center;margin-top:4px">+ New connection</button>`);return}
-  const boxRow=b=>b.kind==='picture'?`<div class="tpb" data-bid="${b.id}"><div class="tpbh"><input type="text" data-blabel="${b.id}" value="${esc(b.label)}" aria-label="Picture box name"><span class="badge">picture</span><button class="x" data-delb="${b.id}" title="Delete">×</button></div></div>`:b.kind==='number'
+  const boxRow=b=>b.bind?`<div class="tpb" data-bid="${b.id}"><div class="tpbh"><input type="text" data-blabel="${b.id}" value="${esc(b.label)}" aria-label="Linked box name"><span class="badge" title="${esc((bindChoices(W.rules).find(c=>c[0]===b.bind)||['',''])[1])}">linked</span><button class="x" data-delb="${b.id}" title="Delete">×</button></div></div>`:b.kind==='picture'?`<div class="tpb" data-bid="${b.id}"><div class="tpbh"><input type="text" data-blabel="${b.id}" value="${esc(b.label)}" aria-label="Picture box name"><span class="badge">picture</span><button class="x" data-delb="${b.id}" title="Delete">×</button></div></div>`:b.kind==='number'
     ?`<div class="tpb" data-bid="${b.id}"><div class="tpbh"><input type="text" data-blabel="${b.id}" value="${esc(b.label)}" aria-label="Number bar name"><span class="badge">number</span><button class="x" data-delb="${b.id}" title="Delete">×</button></div><input type="number" data-numval="${b.id}" value="${b.value}" step="any"></div>`
     :`<div class="tpb" data-bid="${b.id}"><div class="tpbh"><input type="text" data-blabel="${b.id}" value="${esc(b.label)}" aria-label="Box name"><button class="x" data-delb="${b.id}" title="Delete">×</button></div><textarea data-id="${b.id}" rows="${rowsOf(b.text)}" placeholder="Text players will see…">${esc(b.text)}</textarea></div>`;
   cText.innerHTML=`<div class="tphead">${tabs}<input type="text" id="tp-q" placeholder="Find a box…" value="${esc(textFilter)}"></div>`+
@@ -1485,14 +1613,14 @@ function libSaveImage(src,def){modal('Save to library',`<label class="lbl">Name<
   [{label:'Cancel'},{label:'Save',cls:'pri',act:m=>{const name=$('#sl-name',m).value.trim()||def;const li=newLibItem({type:'image',name,cat:$('#sl-cat',m).value||null,data:src,w:0,h:0});const im=new Image();im.onload=()=>{li.w=im.naturalWidth;li.h=im.naturalHeight;save()};im.src=src;toast(`Saved “${name}” to the library`)}}])}
 
 /* ================= ACCESS + ROUTING ================= */
-const writerScreens=['worlds','world','card','map','library','studio'];
+const writerScreens=['worlds','world','card','map','library','studio','rules'];
 function ghFromURL(){const m=location.hostname.match(/^([^.]+)\.github\.io$/i);if(!m)return null;const seg=location.pathname.split('/').filter(Boolean)[0];return{owner:m[1],repo:seg&&!/\.html?$/i.test(seg)?seg:m[1]+'.github.io'}}
 const GHPAGES=!!ghFromURL();
 const ghCfg=()=>LS.get('gh',{});
 function route(){if(location.hash==='#writer'){if(!writerScreens.includes(cur))enterWriter()}else if(!cur||writerScreens.includes(cur)||cur==='gate')show('home')}
 function enterWriter(){const c=ghCfg();if(GHPAGES&&!(c.ok&&c.token)){show('gate');return}show('worlds')}
 screens.worlds.enter=()=>{if(location.hash!=='#writer'){try{history.replaceState(null,'','#writer')}catch(e){}}renderWorlds();loadBundled()};
-const BUNDLED=['templates/season-14-world.json'];
+const BUNDLED=['templates/innumerabilis-world.json'];
 async function loadBundled(){for(const path of BUNDLED){const key='bundled:'+path;if(LS.get(key,false))continue;
   const w=await fetchJSON(path);if(!w||!Array.isArray(w.templates))continue;LS.set(key,true);
   if(DB.worlds.some(x=>x.id===w.id))continue;w.assets=w.assets||{};migrateWorld(w);DB.worlds.unshift(w);save();if(cur==='worlds')renderWorlds();toast(`Added “${w.name}” with its player card`)}}
@@ -1567,38 +1695,43 @@ screens.pworld={enter(){$('#pw-name').textContent=PW.name;$('#pw-desc').textCont
 $('#pw-back').onclick=()=>show(PREVIEW?'world':'home');
 const myChars=()=>PDB.chars.filter(c=>c.worldId===PW.id);
 const baseTpl=c=>PW.templates.find(x=>x.id===c.tplId)||c.snap;
-function charTpl(c){const o=JSON.parse(JSON.stringify(baseTpl(c)));o.items.forEach(i=>i.boxes&&i.boxes.forEach(b=>{const v=c.values[b.id];if(v==null)return;if(b.kind==='number')b.value=+v;else if(b.kind==='picture')b.img=v;else b.text=v}));if(c.choices)o.choices=Object.assign({},o.choices,c.choices);return o}
+function charTpl(c){const o=JSON.parse(JSON.stringify(baseTpl(c)));o.items.forEach(i=>i.boxes&&i.boxes.forEach(b=>{const v=c.values[b.id];if(v==null)return;if(b.kind==='number')b.value=+v;else if(b.kind==='picture')b.img=v;else b.text=v}));if(c.choices)o.choices=Object.assign({},o.choices,c.choices);applyRules(PW,o,c.rp);return o}
 function renderPWorld(){const ch=myChars();
-  $('#pw-chars').innerHTML=ch.length?ch.map(c=>`<article class="tile" data-id="${c.id}"><div class="thumb" data-act="open">${cardThumb(charTpl(c),184,PW)}</div><div class="tbody"><h3>${esc(c.name)}</h3><p>${esc(baseTpl(c).name)}</p></div><div class="tacts"><button class="btn pri sm" data-act="open">Open</button><button class="btn sm ghost" data-act="del">Delete</button></div></article>`).join('')
+  $('#pw-chars').innerHTML=ch.length?ch.map(c=>`<article class="tile" data-id="${c.id}"><div class="thumb" data-act="open">${cardThumb(charTpl(c),184,PW)}</div><div class="tbody"><h3>${esc(c.name)}</h3><p>${esc(baseTpl(c).name)}</p></div><div class="tacts"><button class="btn pri sm" data-act="open">Open</button><button class="btn sm" data-act="export">Export</button><button class="btn sm ghost" data-act="del">Delete</button></div></article>`).join('')
     :`<div class="empty">${PW.templates.length?'You have no characters in this world yet. Make one from a card.':"The Writer hasn't added any cards to this world yet."}</div>`;
   $('#pw-newchar').hidden=!PW.templates.length;
   $('#pw-maps').innerHTML=PW.maps.length?PW.maps.map(m=>`<article class="tile" data-id="${m.id}"><div class="thumb" data-act="open" style="background:${m.bg}">${m.thumb?`<img src="${m.thumb}" alt="">`:''}</div><div class="tbody"><h3>${esc(m.name)}</h3></div><div class="tacts"><button class="btn pri sm" data-act="open">View map</button></div></article>`).join(''):`<div class="empty">No maps in this world yet.</div>`}
 $('#pw-chars').addEventListener('click',e=>{const a=e.target.closest('[data-act]'),t=e.target.closest('.tile');if(!a||!t)return;const c=PDB.chars.find(x=>x.id===t.dataset.id);
-  if(a.dataset.act==='open')openChar(c);
+  if(a.dataset.act==='open'){PC.gm=false;PC.back='pworld';openChar(c)}
+  if(a.dataset.act==='export')exportChar(c);
   if(a.dataset.act==='del')confirmBox('Delete character?',`Delete “${c.name}”? This can't be undone.`,'Delete',()=>{PDB.chars=PDB.chars.filter(x=>x!==c);psave();renderPWorld()})});
 $('#pw-maps').addEventListener('click',e=>{const a=e.target.closest('[data-act]'),t=e.target.closest('.tile');if(!a||!t)return;PM.map=PW.maps.find(x=>x.id===t.dataset.id);show('pmap')});
-$('#pw-newchar').onclick=()=>{const m=modal('New character',`<label class="lbl">Character name</label><input type="text" id="nc-name" value="">
+function newCharDialog(after){const m=modal('New character',`<label class="lbl">Character name</label><input type="text" id="nc-name" value="">
   <label class="lbl">Choose a card</label><div class="sizes">${PW.templates.map((t,i)=>`<div class="size${i?'':' on'}" data-id="${t.id}" tabindex="0"><div style="position:relative;width:120px;height:140px">${cardThumb(t,120,PW)}</div><b>${esc(t.name)}</b></div>`).join('')}</div>`,
   [{label:'Cancel'},{label:'Create character',cls:'pri',act:mm=>{const id=$('.size.on',mm).dataset.id,t=PW.templates.find(x=>x.id===id),name=$('#nc-name',mm).value.trim()||'New hero';
     const c={id:uid(),worldId:PW.id,tplId:id,name,values:{},snap:JSON.parse(JSON.stringify(t)),created:Date.now()};
     t.items.forEach(i=>i.boxes&&i.boxes.forEach(b=>{if(/^(character )?name$/i.test(b.label.trim())&&!b.text)c.values[b.id]=name}));
-    PDB.chars.push(c);psave();openChar(c)}}]);
+    PDB.chars.push(c);psave();(after||openChar)(c)}}]);
   $$('.size',m).forEach(s=>{const p=()=>$$('.size',m).forEach(x=>x.classList.toggle('on',x===s));s.onclick=p;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p()}}})};
+$('#pw-newchar').onclick=()=>{PC.gm=false;PC.back='pworld';newCharDialog()};
+$('#pw-impchar').onclick=()=>importChar(PW,renderPWorld);
 /* character sheet */
-const PC={c:null,zoom:1,pan:{x:0,y:0},sel:null};
+const PC={c:null,zoom:1,pan:{x:0,y:0},sel:null,gm:false,back:'pworld'};
 const pcStage=$('#pc-stage'),pcWorld=$('#pc-world'),pcText=h('<div></div>');
 const pcWin=makeWin($('#pc-wins'),'pc-text','Fill in your card',{x:()=>Math.max(12,innerWidth-352),y:()=>64,w:340,maxh:'calc(100vh - 130px)'},pcText);
 function openChar(c){PC.c=c;PC.sel=null;show('pchar')}
-screens.pchar={enter(){$('#pc-name').value=PC.c.name;pstat('');renderPC();renderPCText();requestAnimationFrame(fitPC)}};
-$('#pc-back').onclick=()=>show('pworld');
+screens.pchar={enter(){$('#pc-gm').hidden=!PREVIEW;$('#pc-gm').classList.toggle('on',PC.gm);$('#pc-name').value=PC.c.name;pstat('');renderPC();renderPCText();requestAnimationFrame(fitPC)}};
+$('#pc-back').onclick=()=>{rtip.style.display='none';show(PC.back==='world'?'world':'pworld')};
+$('#pc-gm').onclick=()=>{PC.gm=!PC.gm;$('#pc-gm').classList.toggle('on',PC.gm);renderPCText()};
+$('#pc-export').onclick=()=>exportChar(PC.c);
 $('#pc-name').oninput=e=>{PC.c.name=e.target.value;psave()};
 function renderPC(){pcWorld.innerHTML=cardHTML(PW,charTpl(PC.c));if(PC.sel){const el=pcWorld.querySelector(`[data-id="${PC.sel}"]`);el&&el.classList.add('sel')}}
 const applyPC=()=>{pcWorld.style.transform=`translate(${PC.pan.x}px,${PC.pan.y}px) scale(${PC.zoom})`;pcStage.style.setProperty('--iz',1/PC.zoom);$('#pc-zl').textContent=R(PC.zoom*100)+'%'};
 function fitPC(){const t=baseTpl(PC.c);fitView(PC,pcStage,t.w,t.h,applyPC,innerWidth>900&&!pcWin.classList.contains('min')?360:0)}
 const rowsFor=t=>Math.min(8,Math.max(1,(String(t).match(/\n/g)||[]).length+1));
 const pAcc={get:id=>{const v=PC.c.values[id];if(v!=null&&v!==''&&!isNaN(+v))return +v;const b=findBoxIn(baseTpl(PC.c),id);return b?(+b.value||0):0},set:(id,v)=>{PC.c.values[id]=v}};
-function renderPCText(){const t=charTpl(PC.c),gs=t.items.filter(i=>i.type==='group'&&i.boxes.length),cs=choiceSets(t);
-  pcText.innerHTML=(Object.keys(cs).length?`<div class="sec"><h4>Choices</h4>${Object.entries(cs).map(([set,opts])=>`<label class="f"><span>${esc(set)}</span><select data-pchoice="${esc(set)}">${opts.map(o=>`<option${o===choiceOf(t,set)?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`).join('')}</div>`:'')+
+function renderPCText(){const t=charTpl(PC.c),gs=t.items.filter(i=>i.type==='group'&&i.boxes.some(b=>!b.bind)).map(g=>Object.assign({},g,{boxes:g.boxes.filter(b=>!b.bind)})),cs=choiceSets(t);
+  pcText.innerHTML=rpHTML()+(Object.keys(cs).length?`<div class="sec"><h4>Choices</h4>${Object.entries(cs).map(([set,opts])=>`<label class="f"><span>${esc(set)}</span><select data-pchoice="${esc(set)}">${opts.map(o=>`<option${o===choiceOf(t,set)?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`).join('')}</div>`:'')+
   (gs.length?gs.map(g=>`<div class="sec"><h4>${esc(g.name)}</h4>${g.boxes.map(b=>b.kind==='picture'
     ?`<div class="ptb" data-bid="${b.id}"><label>${esc(b.label)}</label><div class="btns" style="margin:0"><button class="btn sm pri" data-ppic="${b.id}">${PC.c.values[b.id]?'Change picture':'Choose a picture'}</button>${PC.c.values[b.id]?`<button class="btn sm ghost" data-ppicx="${b.id}">Remove</button>`:''}</div></div>`
     :b.kind==='number'
@@ -1617,6 +1750,11 @@ pcText.addEventListener('click',e=>{const pp=e.target.closest('[data-ppic]');if(
   const b=e.target.closest('[data-pstep]');if(!b)return;const id=b.dataset.for,bx=findBoxIn(baseTpl(PC.c),id);if(!bx)return;
   changeNum(baseTpl(PC.c),pAcc,id,pAcc.get(id)+(+b.dataset.pstep)*(Math.abs(+bx.step)||1));PC.sel=id;renderPC();refreshPNums();psave()});
 pcStage.addEventListener('pointerdown',e=>{if(e.target.closest('.hint'))return;
+  const bd=e.target.closest('[data-bind]');
+  if(bd&&e.button===0&&PW.rules){const p=bd.dataset.bind.split(':');let ok=false;
+    if(bd.classList.contains('can-up')){ok=p[0]==='st'?rpSpendStat(p[1],p[2]):p[0]==='res'?rpSpendRes(p[1]):false;if(ok){rpChanged();rtip._k=null;toast('Level point added');return}}
+    const sec=p[0]==='res'?$(`[data-rr="${p[1]}"]`,pcText):['st','lv','free','xp','xpn'].includes(p[0])?$(`[data-rd="${p[1]}"]`,pcText):null;
+    if(sec){pcWin.classList.remove('min');sec.scrollIntoView({block:'start',behavior:'smooth'});sec.classList.add('flash');setTimeout(()=>sec.classList.remove('flash'),900);return}}
   const bt=e.target.closest('.it-btn');if(bt&&e.button===0){e.preventDefault();const t=baseTpl(PC.c),it=t.items.find(i=>i.id===bt.dataset.id);if(it&&pressBtn(t,pAcc,it)){PC.sel=it.target;renderPC();refreshPNums();psave()}return}
   const b=e.target.closest('.it-box');
   if(b&&e.button===0&&b.classList.contains('it-pic')){pickPicture(b.dataset.id);return}
@@ -1641,6 +1779,150 @@ pmStage.addEventListener('pointerdown',e=>{if(!e.target.closest('.hint'))startPa
 pmStage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(PM,pmStage,applyPM,e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)))},{passive:false});
 $('#pm-zin').onclick=()=>zoomCenter(PM,pmStage,applyPM,1.25);$('#pm-zout').onclick=()=>zoomCenter(PM,pmStage,applyPM,.8);$('#pm-fit').onclick=fitPM;
 
+/* ================= RULES EDITOR (writer) ================= */
+function ensureRules(w){if(!w.rules)w.rules=defaultRules();return w.rules}
+screens.rules={enter(){ensureRules(W);$('#ru-world').textContent=W.name;renderRulesEd()}};
+function statOpts(r,d,sel){const D=r.disciplines.find(x=>x.id===d);return(D?D.stats:[]).map(s=>`<option value="${s.id}"${s.id===sel?' selected':''}>${esc(s.name)}</option>`).join('')}
+function formulaText(r,x){const nm=f=>{const D=r.disciplines.find(q=>q.id===f.d),S=D&&D.stats.find(q=>q.id===f.s);return(S?S.name:'?')+(+f.k!==1?` × ${f.k}`:'')};
+  const parts=(x.from||[]).map(nm);if(!x.levelable)return parts.length?`MAX = ${parts.join(' + ')}`:'MAX is set by the writer for each character';
+  const base=`levels spent × ${x.perLevel}`;if(!parts.length)return `MAX = ${base}`;return x.mode==='mul'?`MAX = ${base} × (${parts.join(' + ')})`:`MAX = ${base} + ${parts.join(' + ')}`}
+function ruImg(path,asset){return `<div class="ruimg">${asset&&W.assets[asset]?`<img src="${W.assets[asset]}" alt="">`:'<span>No image</span>'}<div class="btns" style="margin:0"><button class="btn sm" data-ruimg="${path}">Upload</button><button class="btn sm" data-rulib="${path}">From library</button>${asset?`<button class="btn sm ghost" data-ruimgx="${path}">Remove</button>`:''}</div></div>`}
+function renderRulesEd(){const r=ensureRules(W);const N=(p,v,st)=>`<input type="number" data-rp="${p}" value="${v??''}" step="${st||'any'}">`,T=(p,v)=>`<input type="text" data-rp="${p}" value="${esc(v||'')}">`;
+  const rows=[];for(let L=1;L<=10;L++)rows.push(`<tr><td>${L}</td><td>${xpCost(r,L).toLocaleString()}</td><td>${xpForLevel(r,L).toLocaleString()}</td><td>${capFor(r,{cap:'std'},L)}</td><td>${capFor(r,{cap:'slow'},L)}</td></tr>`);
+  $('#ru-body').innerHTML=`
+  <div class="rucard"><h2>Leveling</h2><div class="rugrid3">
+    <label class="m"><span>XP for the first levels (comma separated)</span><input type="text" data-rpcosts value="${esc(r.xp.costs.join(', '))}"></label>
+    <label class="m"><span>After that, each level needs × </span>${N('xp.growth',r.xp.growth)}</label>
+    <label class="m"><span>Highest level</span>${N('xp.max',r.xp.max,1)}</label></div>
+    <div class="rugrid3" style="margin-top:10px"><label class="m"><span>Stat cap: starts at</span>${N('caps.std.base',r.caps.std.base,1)}</label><label class="m"><span>goes up by</span>${N('caps.std.step',r.caps.std.step,1)}</label><label class="m"><span>every … levels</span>${N('caps.std.every',r.caps.std.every,1)}</label></div>
+    <div class="rugrid3" style="margin-top:10px"><label class="m"><span>Slow cap (like Insight): starts at</span>${N('caps.slow.base',r.caps.slow.base,1)}</label><label class="m"><span>goes up by</span>${N('caps.slow.step',r.caps.slow.step,1)}</label><label class="m"><span>every … levels</span>${N('caps.slow.every',r.caps.slow.every,1)}</label></div>
+    <p class="tip">Every character starts each sublevel at level 1. Each level gained gives one point to put into a stat of that sublevel; the cap limits how many points one stat can take.</p>
+    <table class="rutab"><tr><th>Level</th><th>XP to next level</th><th>Total XP to reach it</th><th>Stat cap</th><th>Slow cap</th></tr>${rows.join('')}</table></div>
+  <div class="rucard"><h2>Sublevels</h2><p class="tip" style="margin-top:0">Each sublevel has its own XP, level and stats. Rows on the card: L = points the player put in, T = training the writer gives, Total = both.</p>
+    ${r.disciplines.map((d,i)=>`<div class="rusub" style="--dc:${d.color}"><div class="ruhead">${T(`disciplines.${i}.name`,d.name)}<input type="color" data-rp="disciplines.${i}.color" value="${d.color}"><select data-rp="disciplines.${i}.gives"><option value=""${!d.gives?' selected':''}>Levels give stat points only</option><option value="magic"${d.gives==='magic'?' selected':''}>Each level also gives a magic energy level</option><option value="body"${d.gives==='body'?' selected':''}>Each level also gives a body property level</option></select><button class="x" data-rudeld="${i}" title="Delete sublevel">×</button></div>
+      <div class="rusubb">${ruImg(`disciplines.${i}.img`,d.img)}<div><table class="rutab"><tr><th>Stat</th><th>Short</th><th>Cap</th><th></th></tr>${d.stats.map((s,j)=>`<tr><td>${T(`disciplines.${i}.stats.${j}.name`,s.name)}</td><td>${T(`disciplines.${i}.stats.${j}.short`,s.short)}</td><td><select data-rp="disciplines.${i}.stats.${j}.cap"><option value="std"${s.cap!=='slow'?' selected':''}>Normal</option><option value="slow"${s.cap==='slow'?' selected':''}>Slow</option></select></td><td><button class="x" data-rudels="${i}|${j}" title="Delete stat">×</button></td></tr>`).join('')}</table><button class="btn sm" data-ruadds="${i}">+ Add stat</button></div></div></div>`).join('')}
+    <button class="btn pri" data-ruaddd>+ New sublevel</button></div>
+  <div class="rucard"><h2>Magic energies and body properties</h2><p class="tip" style="margin-top:0">Levels from sublevels set to give magic or body levels can be spent here by the player. Each has Current (spent while casting), MAX and Levels spent.</p>
+    ${r.resources.map((x,i)=>`<div class="rusub" style="--dc:${x.color}"><div class="ruhead">${T(`resources.${i}.name`,x.name)}<input type="color" data-rp="resources.${i}.color" value="${x.color}"><select data-rp="resources.${i}.group"><option value="magic"${x.group==='magic'?' selected':''}>Magic energy</option><option value="body"${x.group==='body'?' selected':''}>Body property</option></select><button class="x" data-rudelr="${i}" title="Delete">×</button></div>
+      <div class="rusubb">${ruImg(`resources.${i}.img`,x.img)}<div>
+        <div class="rugrid3"><label class="f chk"><span>Can be leveled</span><input type="checkbox" data-rp="resources.${i}.levelable"${x.levelable?' checked':''}></label>${x.levelable?`<label class="m"><span>Each level adds</span>${N(`resources.${i}.perLevel`,x.perLevel)}</label><label class="m"><span>Stats are</span><select data-rp="resources.${i}.mode"><option value="add"${x.mode!=='mul'?' selected':''}>added</option><option value="mul"${x.mode==='mul'?' selected':''}>multiplied</option></select></label>`:''}</div>
+        ${(x.from||[]).map((f,j)=>`<div class="rufrom"><select data-rp="resources.${i}.from.${j}.d">${r.disciplines.map(d=>`<option value="${d.id}"${d.id===f.d?' selected':''}>${esc(d.name)}</option>`).join('')}</select><select data-rp="resources.${i}.from.${j}.s">${statOpts(r,f.d,f.s)}</select><span>× Total ×</span>${N(`resources.${i}.from.${j}.k`,f.k)}<button class="x" data-rudelf="${i}|${j}" title="Remove">×</button></div>`).join('')}
+        <button class="btn sm" data-ruaddf="${i}">+ Add a stat</button><p class="tip lx">${esc(formulaText(r,x))}</p></div></div></div>`).join('')}
+    <button class="btn pri" data-ruaddr>+ New energy or body property</button></div>
+  <div class="rucard"><h2>Attributes</h2><p class="tip" style="margin-top:0">Single values the writer sets for each character, like Luck and Appearance.</p>
+    ${r.attrs.map((a,i)=>`<div class="rufrom">${T(`attrs.${i}.name`,a.name)}<button class="x" data-rudela="${i}" title="Delete">×</button></div>`).join('')}<button class="btn sm" data-ruadda>+ Add attribute</button></div>`}
+const ruBody=$('#ru-body');
+ruBody.addEventListener('input',e=>{const t=e.target,r=W.rules;
+  if(t.dataset.rpcosts!=null){const c=t.value.split(/[,\s]+/).map(Number).filter(v=>v>0);if(c.length){r.xp.costs=c;save()}return}
+  const p=t.dataset.rp;if(!p)return;let v=t.type==='checkbox'?t.checked:t.type==='number'?parseFloat(t.value):t.value;if(typeof v==='number'&&isNaN(v))return;
+  setPath(r,p,v);save();
+  if(/\.(gives|group|levelable|mode|d|color)$/.test(p)||p.startsWith('xp.')||p.startsWith('caps.')){if(/\.d$/.test(p)){const m=p.match(/resources\.(\d+)\.from\.(\d+)/);const f=r.resources[m[1]].from[m[2]],D=r.disciplines.find(d=>d.id===f.d);f.s=D&&D.stats[0]?D.stats[0].id:''}renderRulesEd()}
+  else{const m=p.match(/^resources\.(\d+)/);if(m){const l=$$('.rusub',ruBody)[r.disciplines.length+ +m[1]];const lx=l&&$('.lx',l);if(lx)lx.textContent=formulaText(r,r.resources[m[1]])}}});
+ruBody.addEventListener('change',e=>{if(e.target.dataset.rpcosts!=null)renderRulesEd()});
+function ruSetImg(path,src){const id='a'+uid();W.assets[id]=src;setPath(W.rules,path,id);save();renderRulesEd()}
+ruBody.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const r=W.rules,ds=t.dataset;
+  if(ds.ruimg){pickFiles('image/*',false,fs=>readImages(fs,src=>ruSetImg(ds.ruimg,src)));return}
+  if(ds.rulib){libPicker({types:['image'],title:'Choose an image'},it=>ruSetImg(ds.rulib,it.data));return}
+  if(ds.ruimgx){setPath(r,ds.ruimgx,null);save();renderRulesEd();return}
+  if(ds.ruaddd!=null)r.disciplines.push({id:'d'+uid(),name:'New sublevel',color:'#fd9a00',gives:'',img:null,stats:[st_('s'+uid(),'New stat','NEW')]});
+  if(ds.rudeld){const d=r.disciplines[ds.rudeld];confirmBox('Delete sublevel?',`Delete “${d.name}” and its stats? Card boxes linked to it will show 0.`,'Delete',()=>{r.disciplines.splice(+ds.rudeld,1);save();renderRulesEd()});return}
+  if(ds.ruadds)r.disciplines[ds.ruadds].stats.push(st_('s'+uid(),'New stat','NEW'));
+  if(ds.rudels){const[i,j]=ds.rudels.split('|');r.disciplines[i].stats.splice(+j,1)}
+  if(ds.ruaddr!=null)r.resources.push({id:'r'+uid(),name:'New energy',group:'magic',perLevel:1,levelable:true,mode:'add',from:[],color:'#fd9a00',img:null});
+  if(ds.rudelr){const x=r.resources[ds.rudelr];confirmBox('Delete?',`Delete “${x.name}”? Card boxes linked to it will show 0.`,'Delete',()=>{r.resources.splice(+ds.rudelr,1);save();renderRulesEd()});return}
+  if(ds.ruaddf){const x=r.resources[ds.ruaddf],d=r.disciplines[0];x.from=x.from||[];x.from.push({d:d?d.id:'',s:d&&d.stats[0]?d.stats[0].id:'',k:1})}
+  if(ds.rudelf){const[i,j]=ds.rudelf.split('|');r.resources[i].from.splice(+j,1)}
+  if(ds.ruadda!=null)r.attrs.push({id:'t'+uid(),name:'New attribute'});
+  if(ds.rudela)r.attrs.splice(+ds.rudela,1);
+  save();renderRulesEd()});
+$('#ru-reset').onclick=()=>confirmBox('Reset the rules?','Put back the default sublevels, energies and body properties? Your images in the rules are removed too.','Reset',()=>{W.rules=defaultRules();save();renderRulesEd()});
+
+/* ================= RULE BLOCKS for cards ================= */
+function pickRuleThing(kind,cb){const r=ensureRules(W),L=kind==='disc'?r.disciplines:r.resources;
+  modal(kind==='disc'?'Add a level block':'Add an energy block',`<p class="tip" style="margin-top:0">${kind==='disc'?'Makes a grid of linked boxes: the stats with L, T and Total rows, plus Current level and Levels to spend.':'Makes Current, MAX and Levels boxes linked to it. If it has an image in Rules, the image is added and the boxes are locked to it.'}</p><label class="lbl">Which one</label><select id="rt-pick">${L.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select>`,
+  [{label:'Cancel'},{label:'Add',cls:'pri',act:m=>cb(L.find(x=>x.id===$('#rt-pick',m).value))}])}
+function numFor(label,bind,fs,x,y,w,h,showLabel){const b=newNumBox(label,fs);return Object.assign(b,{bind,x:R(x),y:R(y),w:R(w),h:R(h),showLabel:!!showLabel,blankZero:false})}
+function addLevelBlock(d){const fs=baseFs(),c=viewCenterCard(),cw=R(fs*3.3),ch=R(fs*2.3),lw=R(fs*3.4),n=d.stats.length,W0=lw+cw*n,H0=ch*4;
+  const x0=R(c.x-W0/2),y0=R(c.y-H0/2),g=frameless(newGroup(d.name,x0,y0,W0+cw*2.4,H0,[],'v',fs));g.showTitle=false;
+  ['L','T','P'].forEach((row,ri)=>d.stats.forEach((s,si)=>g.boxes.push(numFor(`${s.short} (${row==='P'?'Total':row})`,`st:${d.id}:${s.id}:${row}`,fs,lw+si*cw,ch*(ri+1),cw-4,ch-4))));
+  g.boxes.push(numFor('Current level',`lv:${d.id}`,fs,W0+cw*.3,ch*.5,cw*2,ch*1.6,true),numFor('Level up',`free:${d.id}`,fs,W0+cw*.3,ch*2.3,cw*2,ch*1.6,true));
+  const items=[g],txt=(t,x,y)=>{const o=newText(t,x0+x,y0+y);Object.assign(o,{size:R(fs*.9),align:'center'});attachTo(o,g);items.push(o)};
+  d.stats.forEach((s,si)=>txt(s.short,lw+si*cw+cw*.2,ch*.25));['L','T','Total'].forEach((t,ri)=>txt(t,lw*.25,ch*(ri+1)+ch*.25));
+  if(d.img){const im={id:uid(),type:'image',name:d.name,asset:null,rimg:{kind:'disc',id:d.id},x:x0-R(H0*1.1)-10,y:y0,w:R(H0*1.1),h:H0,rot:0,opacity:1,flipX:false,flipY:false,locked:false,anchor:null};items.unshift(im);attachTo(g,im);items.forEach(o=>{if(o.type==='text')reanchor(o)})}
+  pushHist();CE.tpl.items.push(...items);CE.sel=g.id;save();renderAllCard();toast(`Added the ${d.name} block`)}
+function addEnergyBlock(x){const fs=baseFs(),c=viewCenterCard(),s=R(fs*9);let im=null;
+  if(x.img){im={id:uid(),type:'image',name:x.name,asset:null,rimg:{kind:'res',id:x.id},x:R(c.x-s/2),y:R(c.y-s/2),w:s,h:s,rot:0,opacity:1,flipX:false,flipY:false,locked:false,anchor:null};
+    const t=new Image();t.onload=()=>{im.h=R(s*t.naturalHeight/t.naturalWidth);renderCard()};t.src=W.assets[x.img]}
+  const bw=R(fs*3.4),bh=R(fs*2.6),gx=im?im.x+R(s*.1):R(c.x-bw*1.6),gy=im?im.y+R(s*.35):R(c.y-bh/2);
+  const g=frameless(newGroup(x.name,gx,gy,bw*3+16,bh,[],'v',fs));g.showTitle=false;
+  g.boxes.push(Object.assign(numFor('Current',`res:${x.id}:cur`,fs,0,0,bw,bh,true),{shadow:true,color:'#ffffff',labelColor:'#ffffff'}),Object.assign(numFor('MAX',`res:${x.id}:max`,fs,bw+8,0,bw,bh,true),{shadow:true,color:'#ffffff',labelColor:'#ffffff'}));
+  if(x.levelable)g.boxes.push(Object.assign(numFor('Levels',`res:${x.id}:sp`,fs,bw*2+16,0,bw,bh,true),{shadow:true,color:'#ffffff',labelColor:'#ffffff'}));
+  const items=im?[im,g]:[g];if(im)attachTo(g,im);pushHist();CE.tpl.items.push(...items);CE.sel=(im||g).id;save();renderAllCard();toast(`Added the ${x.name} block`)}
+
+/* ================= CHARACTER RULES on the player sheet ================= */
+const rpOf=c=>{c.rp=c.rp||{};['xp','lv','tr','sp','cur','mx','at'].forEach(k=>c.rp[k]=c.rp[k]||{});return c.rp};
+function rpHTML(){const r=PW.rules;if(!r)return'';const rp=rpOf(PC.c),o=rcalc(r,rp),gm=PC.gm;
+  let h=`<div class="sec rpsec"><h4>Character</h4>${gm?'<p class="tip gmtip">Writer controls are on: you can change XP, training, levels and everything else.</p>':''}`;
+  r.disciplines.forEach(d=>{const x=o.d[d.id],pct=x.need?Math.round(x.into/x.need*100):100,anyCap=d.stats.some(s=>s.cap==='slow');
+    h+=`<div class="rpd" data-rd="${d.id}" style="--dc:${d.color}"><div class="rph"><b>${esc(d.name)}</b><span class="rplv">Level ${x.level}</span>${x.free?`<span class="rpfree">+${x.free} to spend</span>`:''}</div>
+      <div class="xpbar"><i style="width:${pct}%"></i></div><div class="rpxp">${x.top?'Highest level reached':`${x.into.toLocaleString()} / ${x.need.toLocaleString()} XP to level ${x.level+1}`}</div>
+      ${gm?`<div class="rpgm"><label>Total XP <input type="number" data-rxp="${d.id}" value="${x.xp}"></label><input type="number" data-raddv="${d.id}" placeholder="XP"><button class="btn sm" data-radd="${d.id}">Add XP</button></div>`:''}
+      <table class="rpt"><tr><th></th><th>L</th><th>T</th><th>Total</th></tr>${d.stats.map(s=>{const v=x.st[s.id];return `<tr><td>${esc(s.name)}<small> cap ${v.cap}</small></td><td class="rlc">${gm&&v.L?`<button class="rb" data-rlvm="${d.id}|${s.id}" aria-label="Remove a point from ${esc(s.name)}">−</button>`:''}<span>${v.L}</span>${x.free>0&&v.L<v.cap?`<button class="rb plus" data-rlv="${d.id}|${s.id}" aria-label="Add a point to ${esc(s.name)}">+</button>`:''}</td><td>${gm?`<input type="number" data-rtr="${d.id}|${s.id}" value="${v.T}">`:v.T}</td><td><b>${v.P}</b></td></tr>`}).join('')}</table></div>`});
+  ['magic','body'].forEach(g=>{const L=r.resources.filter(x=>x.group===g);if(!L.length)return;
+    h+=`<div class="rpd rpg"><div class="rph"><b>${GROUP_NAMES[g]}</b>${o.free[g]?`<span class="rpfree">+${o.free[g]} to spend</span>`:''}</div>${L.map(x=>{const v=o.res[x.id];return `<div class="rpr" data-rr="${x.id}" style="--dc:${x.color}"><span class="rpn">${esc(x.name)}</span>
+      <span class="pnum"><button class="btn sm" data-rcur="${x.id}|-1" aria-label="Less ${esc(x.name)}">−</button><input type="number" data-rcurv="${x.id}" value="${v.cur}" aria-label="${esc(x.name)} current"><button class="btn sm" data-rcur="${x.id}|1" aria-label="More ${esc(x.name)}">+</button></span><span class="rpm">${v.hasMax?'/ '+v.max:''}</span>
+      ${x.levelable?`<span class="rps">Lvl ${v.sp}${gm&&v.sp?`<button class="rb" data-rspm="${x.id}">−</button>`:''}${o.free[g]>0?`<button class="rb plus" data-rsp="${x.id}" aria-label="Level up ${esc(x.name)}">+</button>`:''}</span>`:gm?`<label class="rps">Max <input type="number" data-rmx="${x.id}" value="${rp.mx[x.id]??''}"></label>`:''}</div>`}).join('')}</div>`});
+  if(r.attrs.length)h+=`<div class="rpd rpg"><div class="rph"><b>Attributes</b></div>${r.attrs.map(a=>`<div class="rpr"><span class="rpn">${esc(a.name)}</span>${gm?`<input type="number" data-rat="${a.id}" value="${rp.at[a.id]??''}" style="width:90px">`:`<b>${rp.at[a.id]??0}</b>`}</div>`).join('')}</div>`;
+  return h+'</div>'}
+function rpChanged(){psave();renderPC();const wb=pcText.parentElement,st=wb?wb.scrollTop:0;renderPCText();if(wb)wb.scrollTop=st}
+function rpSpendStat(d,s){const r=PW.rules,rp=rpOf(PC.c),o=rcalc(r,rp),x=o.d[d];if(!x||x.free<=0||x.st[s].L>=x.st[s].cap)return false;rp.lv[d]=rp.lv[d]||{};rp.lv[d][s]=(+rp.lv[d][s]||0)+1;return true}
+function rpSpendRes(id){const r=PW.rules,rp=rpOf(PC.c),o=rcalc(r,rp),x=r.resources.find(q=>q.id===id);if(!x||!x.levelable||o.free[x.group]<=0)return false;const before=o.res[id];rp.sp[id]=(+rp.sp[id]||0)+1;
+  if(rp.cur[id]!=null&&rp.cur[id]!==''&&+rp.cur[id]>=before.max){delete rp.cur[id]}return true}
+pcText.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PW||!PW.rules)return;const ds=b.dataset,rp=rpOf(PC.c),r=PW.rules;let ch=false;
+  if(ds.rlv){const[d,s]=ds.rlv.split('|');ch=rpSpendStat(d,s)}
+  if(ds.rlvm&&PC.gm){const[d,s]=ds.rlvm.split('|');rp.lv[d]=rp.lv[d]||{};rp.lv[d][s]=Math.max(0,(+rp.lv[d][s]||0)-1);ch=true}
+  if(ds.radd&&PC.gm){const v=parseFloat($(`[data-raddv="${ds.radd}"]`,pcText).value);if(!isNaN(v)){rp.xp[ds.radd]=Math.max(0,(+rp.xp[ds.radd]||0)+v);ch=true;toast(`Added ${v} XP`)}}
+  if(ds.rsp)ch=rpSpendRes(ds.rsp);
+  if(ds.rspm&&PC.gm){rp.sp[ds.rspm]=Math.max(0,(+rp.sp[ds.rspm]||0)-1);ch=true}
+  if(ds.rcur){const[id,dv]=ds.rcur.split('|'),v=rcalc(r,rp).res[id];let n=v.cur+(+dv);if(v.hasMax)n=clamp(n,0,v.max);else n=Math.max(0,n);rp.cur[id]=n;ch=true}
+  if(ch)rpChanged()});
+pcText.addEventListener('change',e=>{const t=e.target,ds=t.dataset;if(!PW||!PW.rules)return;const rp=rpOf(PC.c),v=t.value===''?null:parseFloat(t.value);if(v!=null&&isNaN(v))return;let ch=false;
+  if(ds.rxp&&PC.gm){rp.xp[ds.rxp]=Math.max(0,v||0);ch=true}
+  if(ds.rtr&&PC.gm){const[d,s]=ds.rtr.split('|');rp.tr[d]=rp.tr[d]||{};rp.tr[d][s]=v||0;ch=true}
+  if(ds.rcurv){const x=rcalc(PW.rules,rp).res[ds.rcurv];rp.cur[ds.rcurv]=v==null?null:(x.hasMax?clamp(v,0,x.max):Math.max(0,v));ch=true}
+  if(ds.rmx&&PC.gm){rp.mx[ds.rmx]=v;ch=true}
+  if(ds.rat&&PC.gm){rp.at[ds.rat]=v;ch=true}
+  if(ch)rpChanged()});
+/* hover info on the card */
+const rtip=h('<div class="rtip" role="tooltip"></div>');document.body.append(rtip);
+function tipFor(key){const r=PW&&PW.rules;if(!r)return'';const p=key.split(':'),rp=rpOf(PC.c),o=rcalc(r,rp);
+  const d=r.disciplines.find(x=>x.id===p[1]);
+  if(d&&['st','lv','free','xp','xpn'].includes(p[0])){const x=o.d[d.id],pct=x.need?Math.round(x.into/x.need*100):100;
+    return `<b style="color:${d.color}">${esc(d.name)}</b><div class="tl">Level ${x.level} of ${r.xp.max}</div><div class="xpbar"><i style="width:${pct}%"></i></div><div>${x.top?'Highest level reached':`${x.into.toLocaleString()} / ${x.need.toLocaleString()} XP · ${(x.need-x.into).toLocaleString()} more to level ${x.level+1}`}</div><div>Total XP: ${x.xp.toLocaleString()}</div>
+      <div class="${x.free?'tfree':''}">${x.free?`${x.free} level${x.free==1?'':'s'} to spend`:'No levels to spend'}</div><table>${d.stats.map(s=>{const v=x.st[s.id];return `<tr><td>${esc(s.name)}</td><td>L ${v.L}</td><td>T ${v.T}</td><td><b>${v.P}</b></td><td class="muted">cap ${v.cap}</td></tr>`}).join('')}</table>${d.gives?`<div class="muted">Each level also gives a ${d.gives==='magic'?'magic energy':'body property'} level.</div>`:''}`}
+  const x=r.resources.find(q=>q.id===p[1]);
+  if(p[0]==='res'&&x){const v=o.res[x.id];return `<b style="color:${x.color}">${esc(x.name)}</b><div class="tl">${v.cur}${v.hasMax?' / '+v.max:''}</div>${x.levelable?`<div>Levels spent: ${v.sp}</div><div class="${o.free[x.group]?'tfree':''}">${o.free[x.group]} ${x.group==='magic'?'magic':'body'} level${o.free[x.group]==1?'':'s'} to spend</div>`:''}<div class="muted">${esc(formulaText(r,x))}</div>`}
+  if(p[0]==='pool')return `<b>${GROUP_NAMES[p[1]]}</b><div class="tl">${o.free[p[1]]} to spend</div>`;
+  const a=r.attrs.find(q=>q.id===p[1]);if(p[0]==='at'&&a)return `<b>${esc(a.name)}</b><div class="tl">${rp.at[a.id]??0}</div><div class="muted">Set by the writer</div>`;return''}
+pcStage.addEventListener('pointermove',e=>{const el=e.target.closest('[data-bind]');if(!el||!PW||!PW.rules){rtip.style.display='none';return}const html=tipFor(el.dataset.bind);if(!html){rtip.style.display='none';return}
+  if(rtip._k!==el.dataset.bind+'|'+JSON.stringify(PC.c.rp)){rtip.innerHTML=html;rtip._k=el.dataset.bind+'|'+JSON.stringify(PC.c.rp)}rtip.style.display='block';
+  const w=rtip.offsetWidth,hh=rtip.offsetHeight;rtip.style.left=Math.min(innerWidth-w-8,e.clientX+16)+'px';rtip.style.top=Math.min(innerHeight-hh-8,e.clientY+16)+'px'});
+pcStage.addEventListener('pointerleave',()=>rtip.style.display='none');
+/* characters: export / import */
+function exportChar(c){downloadText((c.name||'character').replace(/[^\w\- ]+/g,'')+'.json',JSON.stringify({app:'worldforge-character',v:1,char:c}))}
+function importChar(world,done){pickFiles('.json,application/json',false,fs=>{const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result),c=j.char||j;if(!c||!c.values||!c.tplId)throw 0;
+  if(c.worldId!==world.id&&!world.templates.some(t=>t.id===c.tplId))return toast('That character belongs to another world');c.worldId=world.id;
+  const i=PDB.chars.findIndex(x=>x.id===c.id);if(i>=0)PDB.chars[i]=c;else PDB.chars.push(c);psave();toast(i>=0?`Updated “${c.name}”`:`Imported “${c.name}”`);done&&done()}catch(err){toast('That is not a Worldforge character file')}};rd.readAsText(fs[0])})}
+function charTilesHTML(list,world,withExport){return list.length?list.map(c=>{const t=world.templates.find(x=>x.id===c.tplId)||c.snap,pw=PW;PW=world;const th=cardThumb(charTpl(c),184,world);PW=pw;
+  return `<article class="tile" data-id="${c.id}"><div class="thumb" data-act="open">${th}</div><div class="tbody"><h3>${esc(c.name)}</h3><p>${esc(t?t.name:'')}</p></div><div class="tacts"><button class="btn pri sm" data-act="open">Open</button>${withExport?'<button class="btn sm" data-act="export">Export</button>':''}<button class="btn sm ghost" data-act="del">Delete</button></div></article>`}).join(''):''}
+function renderWdChars(){const L=PDB.chars.filter(c=>c.worldId===W.id);$('#wd-chars').innerHTML=charTilesHTML(L,W,true)||`<div class="empty">Characters you make or import here open with writer controls: change XP, training, levels and everything else. Send them back to players with Export.</div>`}
+$('#wd-chars').addEventListener('click',e=>{const a=e.target.closest('[data-act]'),t=e.target.closest('.tile');if(!a||!t)return;const c=PDB.chars.find(x=>x.id===t.dataset.id);if(!c)return;
+  if(a.dataset.act==='open'){flush();PW=W;PREVIEW=true;PC.gm=true;PC.back='world';openChar(c)}
+  if(a.dataset.act==='export')exportChar(c);
+  if(a.dataset.act==='del')confirmBox('Delete character?',`Delete “${c.name}” from this browser?`,'Delete',()=>{PDB.chars=PDB.chars.filter(x=>x!==c);psave();renderWdChars()})});
+$('#wd-impchar').onclick=()=>importChar(W,renderWdChars);
+$('#wd-newchar').onclick=()=>{if(!W.templates.length){toast('Make a card template first');return}PW=W;PREVIEW=true;newCharDialog(c=>{PC.gm=true;PC.back='world';openChar(c)})};
+$('#wd-rules').onclick=()=>show('rules');
 /* ================= keyboard ================= */
 document.addEventListener('keydown',e=>{
   if(e.key===' '&&!typing(e)&&(cur==='card'||cur==='map')&&!e.target.closest('button,select')){e.preventDefault();if(!spaceDown){spaceDown=true;(cur==='card'?cStage:mStage).classList.add('pan')}return}
