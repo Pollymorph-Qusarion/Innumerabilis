@@ -437,6 +437,12 @@ input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{bord
 .navback{position:fixed;left:10px;top:9px;z-index:95;width:34px;height:34px;border-radius:50%;border:1px solid #8a4300;background:#0d1324;color:var(--acc);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.5)}
 .navback:hover{background:var(--acc);color:var(--acc-ink)}.navback[hidden]{display:none}
 body.hasback .bar{padding-left:54px}body.hasback .scroll-screen{padding-top:48px}
+.acct{position:fixed;right:10px;top:9px;z-index:96}
+.acctbtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--acc);background:#2a1600 center/cover no-repeat;color:var(--acc);font:700 15px var(--ui,Inter);cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.5);padding:0}
+.acctbtn:hover{box-shadow:0 0 0 2px var(--acc),0 4px 12px rgba(0,0,0,.5)}
+.acctmenu{position:absolute;right:0;top:42px;width:260px;background:rgba(8,12,24,.98);border:1px solid var(--acc);padding:12px;box-shadow:0 14px 36px rgba(0,0,0,.6);clip-path:var(--cut)}
+.acctn{display:flex;gap:10px;align-items:center;margin-bottom:6px}.acctn b{display:block;font-size:15px}.acctn small{color:var(--mute);font-size:12px}
+body.hasacct .bar{padding-right:54px}body.hasacct .scroll-screen{padding-top:48px}
 .chlog .dl{border-left-color:#3fd6ff}.chi{font-size:13px;margin-top:3px}.chi b{color:#3dff7a;font-weight:600}
 .ctabs{display:flex;gap:5px;align-items:center;padding:5px 10px;background:#070a15;border-bottom:1px solid #5d2700;overflow-x:auto;position:relative;z-index:19;flex:none}.ctabs:empty{display:none}
 .ctab{display:flex;align-items:center;gap:7px;height:34px;padding:0 12px 0 4px;border:1px solid #3a1a03;background:#0d1324;color:var(--ink);cursor:pointer;white-space:nowrap;font-size:13px;flex:none;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
@@ -725,6 +731,7 @@ h1,h2,h3,.brand,.bt,.wname,.modal h2{letter-spacing:.05em}
 </section>
 
 <button class="navback" id="navback" hidden title="Go back (Alt+←)" aria-label="Go back"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div class="acct" id="acct" hidden><button class="acctbtn" id="acct-btn" aria-label="Your account" title="Your account" aria-haspopup="true"></button><div class="acctmenu" id="acct-menu" hidden></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -2122,9 +2129,9 @@ function onPlayerConn(conn){const pl={conn,name:'Player',charId:null,edit:false}
   conn.onData(m=>hostMsg(pl,m));conn.onClose(()=>{if(NET.players.delete(conn.id)){sendRoster();renderHostBar();netChip()}});
   renderHostBar();netChip()}
 function hostMsg(pl,m){if(!m||!m.t)return;if(!['hello','login','leave'].includes(m.t)&&!pl.account)return;
-  if(m.t==='hello'){pl.v=m.v||1;pl.conn.send({t:'need-login'});renderHostBar()}
+  if(m.t==='hello'){pl.v=m.v||1;const a=m.acc&&m.token&&accounts().find(x=>x.id===m.acc&&(x.tokens||[]).includes(m.token));if(a)hostAccept(pl,a,m.token);else pl.conn.send({t:'need-login'});renderHostBar()}
   if(m.t==='login')hostLogin(pl,m);
-  if(m.t==='logout'){pl.account=null;pl.charId=null;pl.edit=false;pl.name='Player';sendRoster();renderHostBar()}
+  if(m.t==='logout'){if(m.token){const a=accounts().find(x=>x.id===pl.account.id);if(a){a.tokens=(a.tokens||[]).filter(t=>t!==m.token);save()}}pl.account=null;pl.charId=null;pl.edit=false;pl.name='Player';sendRoster();renderHostBar()}
   if(m.t==='char'&&m.char&&m.char.worldId===NET.worldId){const c=m.char,acc=pl.account,ex=PDB.chars.find(x=>x.id===c.id),was=pl.charId;
     if((ex&&ex.owner&&ex.owner!==acc.id)||(c.owner&&c.owner!==acc.id))return;
     let fix=false;if(ex&&!ex.owner){ex.owner=acc.id;ex.ownerName=acc.name}if(!c.owner){c.owner=acc.id;c.ownerName=acc.name;fix=true}
@@ -2155,19 +2162,30 @@ async function hostLogin(pl,m){const name=String(m.name||'').trim().replace(/\s+
   const A=accounts(),ex=A.find(a=>a.name.toLowerCase()===name.toLowerCase());let h;try{h=await sha('pm|'+name.toLowerCase()+'|'+pin)}catch(e){return fail('The game cannot check PINs right now.')}
   let acc;if(m.create){if(ex)return fail('That name is already taken. Log in instead, or choose another name.');acc={id:'u'+uid(),name,pin:h,created:Date.now()};A.push(acc);save()}
   else{if(!ex)return fail('No account with that name yet. Use Create account.');if(ex.pin!==h){pl.fails=(pl.fails||0)+1;return fail('Wrong PIN.')}acc=ex}
+  const tok=[...crypto.getRandomValues(new Uint8Array(18))].map(x=>x.toString(16).padStart(2,'0')).join('');acc.tokens=[tok,...(acc.tokens||[])].slice(0,10);save();hostAccept(pl,acc,tok)}
+function hostAccept(pl,acc,tok){pl.fails=0;
   pl.account={id:acc.id,name:acc.name};pl.name=acc.name;pl.charId=null;pl.edit=editSet().includes(acc.id);flush();
-  pl.conn.send({t:'auth',ok:true,account:pl.account,chars:PDB.chars.filter(c=>c.worldId===NET.worldId&&c.owner===acc.id)});
+  pl.conn.send({t:'auth',ok:true,account:pl.account,token:tok,chars:PDB.chars.filter(c=>c.worldId===NET.worldId&&c.owner===acc.id)});
   pl.conn.send({t:'world',world:NET.world});pl.conn.send({t:'perm',edit:pl.edit});const ids=liveCharIds();pl.conn.send({t:'roster',chars:PDB.chars.filter(c=>ids.has(c.id))});
   renderHostBar()}
 function renderAccounts(){const el=$('#wd-accts');if(!el||!W)return;const A=accounts(),on=new Set([...NET.players.values()].filter(p=>p.account).map(p=>p.account.id));
   el.innerHTML=A.length?A.map(a=>{const n=PDB.chars.filter(c=>c.worldId===W.id&&c.owner===a.id).length;return `<div class="hpl">${on.has(a.id)?'<span class="livedot"></span>':''}<b>${esc(a.name)}</b><span class="muted">${n} character${n==1?'':'s'} in this world</span><span style="flex:1"></span><button class="btn sm" data-apin="${a.id}">Reset PIN</button><button class="btn sm ghost" data-adel="${a.id}">Delete</button></div>`}).join(''):'<p class="muted">No accounts yet. Players create one with a name and PIN when they join your hosted game. Their characters are saved here in your browser, so they can log in from any device while you host.</p>'}
 $('#wd-accts').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const A=accounts();
-  if(t.dataset.apin){const a=A.find(x=>x.id===t.dataset.apin);if(!a)return;modal('Reset PIN',`<p>Set a new PIN for <b>${esc(a.name)}</b>, then tell them what it is.</p><label class="lbl">New PIN (4 to 8 digits)</label><input type="text" id="ap-pin" inputmode="numeric" maxlength="8">`,[{label:'Cancel'},{label:'Save PIN',cls:'pri',act:m=>{const pin=$('#ap-pin',m).value.trim();if(!/^\d{4,8}$/.test(pin)){toast('Use 4 to 8 digits');return false}sha('pm|'+a.name.toLowerCase()+'|'+pin).then(h=>{a.pin=h;save();toast('PIN changed for '+a.name)}).catch(()=>toast('This browser cannot set PINs here'));NET.players.forEach(p=>{p.fails=0})}}])}
+  if(t.dataset.apin){const a=A.find(x=>x.id===t.dataset.apin);if(!a)return;modal('Reset PIN',`<p>Set a new PIN for <b>${esc(a.name)}</b>, then tell them what it is.</p><label class="lbl">New PIN (4 to 8 digits)</label><input type="text" id="ap-pin" inputmode="numeric" maxlength="8">`,[{label:'Cancel'},{label:'Save PIN',cls:'pri',act:m=>{const pin=$('#ap-pin',m).value.trim();if(!/^\d{4,8}$/.test(pin)){toast('Use 4 to 8 digits');return false}sha('pm|'+a.name.toLowerCase()+'|'+pin).then(h=>{a.pin=h;a.tokens=[];save();toast('PIN changed for '+a.name+'. They need to log in again.')}).catch(()=>toast('This browser cannot set PINs here'));NET.players.forEach(p=>{p.fails=0})}}])}
   if(t.dataset.adel){const a=A.find(x=>x.id===t.dataset.adel);if(!a)return;confirmBox('Delete account?',`Delete the account “${a.name}”? Its characters stay in your worlds without an owner.`,'Delete',()=>{DB.accounts=A.filter(x=>x!==a);PDB.chars.forEach(c=>{if(c.owner===a.id){delete c.owner;delete c.ownerName}});psave();NET.players.forEach(p=>{if(p.account&&p.account.id===a.id){p.account=null;p.charId=null;p.edit=false;p.conn.send({t:'need-login'})}});save();sendRoster();renderHostBar();renderAccounts()})}});
 function showLogin(){if(cur!=='join')show('join');$('#jn-code').textContent=NET.code||'';$('#jn-msg').textContent='Log in to play. The writer keeps your characters, so you can log in from any device.';$('#jn-login').hidden=false;$('#jn-err').textContent='';if(!$('#jn-name').value)$('#jn-name').value=LS.get('wf-lastname','');setTimeout(()=>($('#jn-name').value?$('#jn-pin'):$('#jn-name')).focus(),0)}
 function sendLogin(create){const name=$('#jn-name').value.trim(),pin=$('#jn-pin').value.trim();if(!name||!/^\d{4,8}$/.test(pin)){$('#jn-err').textContent='Enter your name and a PIN of 4 to 8 digits.';return}if(!NET.conn){$('#jn-err').textContent='Not connected to the game.';return}$('#jn-err').textContent='Checking…';NET.conn.send({t:'login',name,pin,create})}
 $('#jn-login').addEventListener('submit',e=>{e.preventDefault();sendLogin(false)});$('#jn-create').onclick=()=>sendLogin(true);
-$('#pw-live').addEventListener('click',e=>{if(e.target.closest('[data-logout]')&&NET.conn){NET.conn.send({t:'logout'});NET.account=null;NET.roster=[];NET.edit=false;showLogin()}});
+$('#pw-live').addEventListener('click',e=>{if(e.target.closest('[data-logout]'))doLogout()});
+function helloMsg(code){const s=LS.get('wf-sess:'+code,null);return s&&s.token?{t:'hello',v:2,acc:s.acc,token:s.token}:{t:'hello',v:2}}
+function doLogout(){const s=LS.get('wf-sess:'+NET.code,null);if(NET.conn)NET.conn.send({t:'logout',token:s&&s.token});LS.del('wf-sess:'+NET.code);NET.account=null;NET.roster=[];NET.edit=false;updAcct();toast('Logged out');if(NET.conn)showLogin();else show('home')}
+function updAcct(){const a=NET.role==='player'&&NET.account,el=$('#acct');if(!el)return;el.hidden=!a;document.body.classList.toggle('hasacct',!!a);if(!a){$('#acct-menu').hidden=true;return}
+  const ini=esc((a.name||'?').trim().charAt(0).toUpperCase()),ch=PW&&PDB.chars.find(c=>c.owner===a.id&&charAvatar(c)),av=ch?charAvatar(ch):null,btn=$('#acct-btn');
+  btn.style.backgroundImage=av?`url(${av})`:'';btn.textContent=av?'':(a.name||'?').trim().charAt(0).toUpperCase();btn.title='Your account: '+a.name;
+  $('#acct-menu').innerHTML=`<div class="acctn"><span class="cav"${av?` style="background-image:url(${av})"`:''}>${av?'':ini}</span><div><b>${esc(a.name)}</b><small>${NET.conn?'<span class="livedot"></span>In the game':'Not connected'}</small></div></div><p class="tip" style="margin:4px 0 10px">You stay logged in on this device, so you will not need your PIN next time. Log out if other people use this device.</p><button class="btn sm danger" data-logout2 style="width:100%;justify-content:center">Log out</button>`}
+$('#acct-btn').addEventListener('click',e=>{e.stopPropagation();const m=$('#acct-menu');m.hidden=!m.hidden});
+$('#acct-menu').addEventListener('click',e=>{if(e.target.closest('[data-logout2]')){$('#acct-menu').hidden=true;doLogout()}});
+document.addEventListener('click',e=>{if(!e.target.closest('#acct'))$('#acct-menu').hidden=true});
 /* other players' characters + tabs */
 function sendRoster(){if(NET.role!=='host')return;const ids=liveCharIds(),chars=PDB.chars.filter(c=>ids.has(c.id));NET.players.forEach(p=>{if(p.account)p.conn.send({t:'roster',chars:chars.filter(c=>c.id!==p.charId)})})}
 function sendOther(c,except){if(NET.role!=='host'||!liveCharIds().has(c.id))return;NET.players.forEach(p=>{if(p.account&&p!==except&&p.charId!==c.id)p.conn.send({t:'other',char:c})})}
@@ -2183,7 +2201,7 @@ setInterval(async()=>{if(AJ.busy||NET.role||document.hidden)return;
   AJ.busy=true;const code=codeFor(PW.id);
   try{const conn=await TRANSPORT().join(code);if(NET.role){conn.close();return}
     Object.assign(NET,{role:'player',code,conn,edit:false,roster:[],account:null});conn.onData(playerMsg);
-    conn.onClose(()=>{if(NET.conn===conn){NET.conn=null;netChip();toast('Disconnected from the game')}});conn.send({t:'hello',v:2});netChip();toast('The writer is hosting this world: log in to join the game')}
+    conn.onClose(()=>{if(NET.conn===conn){NET.conn=null;netChip();toast('Disconnected from the game')}});conn.send(helloMsg(code));netChip();toast('The writer is hosting this world: joining the game…')}
   catch(e){}finally{AJ.busy=false}},10000);
 let CTL=null;
 function ctabList(){const w=PW;if(!w)return{chars:[],maps:[]};const host=NET.role==='host'&&NET.worldId===w.id,writer=PREVIEW||host,chars=[];
@@ -2228,15 +2246,15 @@ $('#wd-chclear').onclick=()=>{if(!W)return;confirmBox('Clear the change log?','R
 async function joinGame(code){code=String(code||'').trim().toLowerCase();if(!code)return;if(NET.role==='player'&&NET.code===code&&NET.conn)return;
   show('join');$('#jn-code').textContent=code;$('#jn-msg').textContent='Connecting to the game…';$('#jn-retry').hidden=true;$('#jn-login').hidden=true;
   try{const conn=await TRANSPORT().join(code);Object.assign(NET,{role:'player',code,conn,edit:false,roster:[],account:null});
-    conn.onData(playerMsg);conn.onClose(()=>{if(NET.conn===conn){NET.conn=null;netChip();toast('Disconnected from the game');if(cur==='join')$('#jn-msg').textContent='Disconnected.'}});conn.send({t:'hello',v:2});$('#jn-msg').textContent='Connected. Waiting for the writer…';netChip()}
+    conn.onData(playerMsg);conn.onClose(()=>{if(NET.conn===conn){NET.conn=null;netChip();toast('Disconnected from the game');if(cur==='join')$('#jn-msg').textContent='Disconnected.'}});conn.send(helloMsg(code));$('#jn-msg').textContent='Connected. Waiting for the writer…';netChip()}
   catch(e){$('#jn-msg').textContent=e.message||String(e);$('#jn-retry').hidden=false}}
 function playerMsg(m){if(!m||!m.t)return;
   if(m.t==='world'){const w=m.world;w.assets=w.assets||{};migrateWorld(w);const was=PW&&PW.id;PW=w;PREVIEW=false;NET.worldId=w.id;try{kv('readwrite','hosted:'+w.id,w)}catch(_){}
     if(cur==='join'||cur==='home'||(cur==='pworld'&&was===w.id))show('pworld');else if(cur==='pchar'&&PC.c&&PC.c.worldId===w.id){renderPC();renderPCText()}netChip()}
   if(m.t==='char'&&m.char)applyRemoteChar(m.char);
   if(m.t==='roll'&&m.e)addRoll(NET.worldId,m.e,false);
-  if(m.t==='need-login'){NET.account=null;showLogin()}
-  if(m.t==='auth'){if(!m.ok){$('#jn-err').textContent=m.msg||'Could not log in';return}NET.account=m.account;LS.set('wf-lastname',m.account.name);(m.chars||[]).forEach(c=>{const i=PDB.chars.findIndex(x=>x.id===c.id);if(i>=0){const o=PDB.chars[i];Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,c)}else PDB.chars.push(c)});if(cur==='pchar'&&PC.c&&!PC.view){renderPC();renderPCText()}try{kv('readwrite','player',PDB)}catch(_){}$('#jn-login').hidden=true;$('#jn-pin').value='';$('#jn-msg').textContent=`Logged in as ${m.account.name}. Loading the world…`;toast('Welcome, '+m.account.name)}
+  if(m.t==='need-login'){LS.del('wf-sess:'+NET.code);NET.account=null;updAcct();showLogin()}
+  if(m.t==='auth'){if(!m.ok){$('#jn-err').textContent=m.msg||'Could not log in';return}NET.account=m.account;LS.set('wf-lastname',m.account.name);if(m.token)LS.set('wf-sess:'+NET.code,{acc:m.account.id,token:m.token});updAcct();(m.chars||[]).forEach(c=>{const i=PDB.chars.findIndex(x=>x.id===c.id);if(i>=0){const o=PDB.chars[i];Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,c)}else PDB.chars.push(c)});if(cur==='pchar'&&PC.c&&!PC.view){renderPC();renderPCText()}try{kv('readwrite','player',PDB)}catch(_){}$('#jn-login').hidden=true;$('#jn-pin').value='';$('#jn-msg').textContent=`Logged in as ${m.account.name}. Loading the world…`;toast('Welcome, '+m.account.name)}
   if(m.t==='roster'){NET.roster=(m.chars||[]).filter(c=>!(NET.account&&c.owner===NET.account.id));refreshOther()}
   if(m.t==='other'&&m.char&&!(NET.account&&m.char.owner===NET.account.id)){NET.roster=NET.roster||[];const i=NET.roster.findIndex(x=>x.id===m.char.id);if(i>=0)NET.roster[i]=m.char;else NET.roster.push(m.char);refreshOther()}
   if(m.t==='perm'){const was=NET.edit;NET.edit=!!m.edit;if(was!==NET.edit)toast(NET.edit?'The writer gave you editing: you can change your character':'Editing is off: your character is view only');if(cur==='pchar')renderPCText();netChip()}
@@ -2253,7 +2271,7 @@ pcText.addEventListener('focusout',()=>setTimeout(()=>{if(NET.pendingPanel&&!pcT
 function netQueue(c){if(NET.applying||!NET.role)return;clearTimeout(NET.sendT);NET.sendT=setTimeout(()=>{
   if(NET.role==='player'&&NET.conn&&c.worldId===NET.worldId)NET.conn.send({t:'char',char:c});
   if(NET.role==='host'){NET.players.forEach(p=>{if(p.charId===c.id)p.conn.send({t:'char',char:c})});sendOther(c)}},250)}
-function netChip(){let el=$('#netchip');if(!el){el=h('<button class="netchip" id="netchip"></button>');document.body.append(el);el.onclick=()=>{if(NET.role==='host'){W=DB.worlds.find(w=>w.id===NET.worldId)||W;show('gm')}else if(NET.role==='player'&&PW)show('pworld')}}
+function netChip(){updAcct();let el=$('#netchip');if(!el){el=h('<button class="netchip" id="netchip"></button>');document.body.append(el);el.onclick=()=>{if(NET.role==='host'){W=DB.worlds.find(w=>w.id===NET.worldId)||W;show('gm')}else if(NET.role==='player'&&PW)show('pworld')}}
   const n=NET.players.size;el.hidden=!NET.role;el.className='netchip'+(NET.role==='player'&&!NET.conn?' off':'');
   el.innerHTML=NET.role==='host'?`<span class="livedot"></span>Hosting · ${n} player${n==1?'':'s'}`:NET.role==='player'?`<span class="livedot"></span>${NET.conn?'In the game':'Disconnected'}`:'';
   const b=$('#pw-live');if(b){b.hidden=!(NET.role==='player'&&PW&&PW.id===NET.worldId);b.textContent=NET.conn?`Connected to the game (code ${NET.code}). The writer can see and change your character live.${NET.edit?' You can edit your character.':' Your character is view only until the writer gives you editing.'}`:'Disconnected from the game. Your changes are saved here and sent when you join again.';if(NET.account&&NET.conn&&!b.hidden)b.insertAdjacentHTML('beforeend',` <button class="linkbtn" data-logout>Log out (${esc(NET.account.name)})</button>`)}}
