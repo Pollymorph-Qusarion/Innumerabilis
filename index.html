@@ -887,7 +887,7 @@ function migrateTpl4(t){if(!t||t.v>=4)return;const S=t.w/3997,g=t.items.find(i=>
     t.items.splice(t.items.indexOf(g),1);t.items.splice(t.items.indexOf(bg)+1,0,g)}
   t.items.forEach(gr=>{if(gr.type==='group'&&['Identity','Equipment','Soul'].includes(gr.name))gr.boxes.forEach(b=>{if(b.kind==='text'&&!(b.pitch>0)&&!/^Soul notes/.test(b.label)){b.valign='middle';b.fitText=true}})});t.v=4}
 function migrateWorld(w){(w.templates||[]).forEach(t=>{migrateTpl(t);migrateTpl3(t);migrateTpl4(t)});
-  const r=w.rules;if(r&&!r.swapSC){const a=(r.resources||[]).find(x=>x.id==='stamina'),b=(r.resources||[]).find(x=>x.id==='charge');if(a&&b&&a.name==='Stamina'&&b.name==='Charge'){a.name='Charge';b.name='Stamina'}r.swapSC=1}}
+  const r=w.rules;if(r&&r.xp&&r.xp.lin===undefined)r.xp.lin={at:20,cost:200000,step:10000};if(r&&!r.swapSC){const a=(r.resources||[]).find(x=>x.id==='stamina'),b=(r.resources||[]).find(x=>x.id==='charge');if(a&&b&&a.name==='Stamina'&&b.name==='Charge'){a.name='Charge';b.name='Stamina'}r.swapSC=1}}
 function newTemplate(name,w,hh,starter){const s=Math.min(w,hh);
   const t={id:uid(),v:3,name,w,h:hh,bg:{color:'#f1e6cc',color2:'#d9c399',grad:true,angle:180,img:null,fit:'cover',imgOpacity:1},
     border:{w:R(s*.012),color:'#5a3d1e',r:R(s*.03)},
@@ -923,7 +923,7 @@ function fitCSS(f){return{cover:'background-size:cover;background-position:cente
 /* ================= RULES: sublevels, XP, stats, energies, body properties ================= */
 const st_=(id,name,short,cap)=>({id,name,short,cap:cap||'std'});
 function defaultRules(){return{v:1,swapSC:1,
-  xp:{costs:[50,100,200],growth:1.5,max:100},
+  xp:{costs:[50,100,200],growth:1.5,max:100,lin:{at:20,cost:200000,step:10000}},
   caps:{std:{base:10,step:5,every:10},slow:{base:1,step:1,every:10}},
   disciplines:[
     {id:'combat',name:'Physical Combat',color:'#e0532c',gives:'body',img:null,stats:[st_('atk','Attack Power','PWR'),st_('def','Defense','DEF'),st_('spd','Speed','SPD'),st_('rea','Reaction','REA'),st_('aim','Aim','AIM')]},
@@ -947,7 +947,7 @@ function defaultRules(){return{v:1,swapSC:1,
     {id:'durability',name:'Durability',group:'body',perLevel:0,levelable:false,mode:'add',from:[],color:'#b8b8c8',img:null}],
   attrs:[{id:'luck',name:'Luck'},{id:'app',name:'Appearance'}]}}
 const GROUP_NAMES={magic:'Magic energies',body:'Body properties'};
-function xpCost(r,L){const c=r.xp.costs.length?r.xp.costs:[50];if(L<=c.length)return +c[L-1];let v=+c[c.length-1];for(let i=c.length;i<L;i++)v=Math.round(v*(+r.xp.growth||1.5));return v}
+function xpCost(r,L){const c=r.xp.costs.length?r.xp.costs:[50],ls=r.xp.lin;if(ls&&+ls.at>0&&L>=+ls.at){let v=+ls.cost||0;for(let i=+ls.at+1;i<=L;i++)v+=Math.floor(i/10)*(+ls.step||0);return v}if(L<=c.length)return +c[L-1];let v=+c[c.length-1];for(let i=c.length;i<L;i++)v=Math.round(v*(+r.xp.growth||1.5));return v}
 function levelInfo(r,xp){let L=0,left=Math.max(0,+xp||0);const mx=+r.xp.max||100;while(L<mx){const need=xpCost(r,L+1);if(left<need)return{level:L,into:left,need};left-=need;L++}return{level:mx,into:0,need:0,top:true}}
 function xpForLevel(r,L){let t=0;for(let i=1;i<=L;i++)t+=xpCost(r,i);return t}
 function capFor(r,s,level){const c=r.caps[s.cap||'std']||r.caps.std;return(+c.base||0)+(+c.step||0)*Math.floor(level/(+c.every||10))}
@@ -1964,7 +1964,7 @@ pmStage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(PM,pmStage,applyP
 $('#pm-zin').onclick=()=>zoomCenter(PM,pmStage,applyPM,1.25);$('#pm-zout').onclick=()=>zoomCenter(PM,pmStage,applyPM,.8);$('#pm-fit').onclick=fitPM;
 
 /* ================= RULES EDITOR (writer) ================= */
-function ensureRules(w){if(!w.rules)w.rules=defaultRules();w.rules.poolMode=Object.assign({magic:'sum',body:'min'},w.rules.poolMode);return w.rules}
+function ensureRules(w){if(!w.rules)w.rules=defaultRules();w.rules.poolMode=Object.assign({magic:'sum',body:'min'},w.rules.poolMode);w.rules.xp.lin=Object.assign({at:0,cost:200000,step:10000},w.rules.xp.lin);return w.rules}
 screens.rules={enter(){ensureRules(W);$('#ru-world').textContent=W.name;renderRulesEd()}};
 function statOpts(r,d,sel){const D=r.disciplines.find(x=>x.id===d);return(D?D.stats:[]).map(s=>`<option value="${s.id}"${s.id===sel?' selected':''}>${esc(s.name)}</option>`).join('')}
 function formulaText(r,x){const nm=f=>{const D=r.disciplines.find(q=>q.id===f.d),S=D&&D.stats.find(q=>q.id===f.s);return(S?S.name:'?')+(+f.k!==1?` × ${f.k}`:'')};
@@ -1972,7 +1972,7 @@ function formulaText(r,x){const nm=f=>{const D=r.disciplines.find(q=>q.id===f.d)
   const base=`levels spent × ${x.perLevel}`;if(!parts.length)return `MAX = ${base}`;return x.mode==='mul'?`MAX = ${base} × (${parts.join(' + ')})`:`MAX = ${base} + ${parts.join(' + ')}`}
 function ruImg(path,asset){return `<div class="ruimg">${asset&&W.assets[asset]?`<img src="${W.assets[asset]}" alt="">`:'<span>No image</span>'}<div class="btns" style="margin:0"><button class="btn sm" data-ruimg="${path}">Upload</button><button class="btn sm" data-rulib="${path}">From library</button>${asset?`<button class="btn sm ghost" data-ruimgx="${path}">Remove</button>`:''}</div></div>`}
 function renderRulesEd(){const r=ensureRules(W);const N=(p,v,st)=>`<input type="number" data-rp="${p}" value="${v??''}" step="${st||'any'}">`,T=(p,v)=>`<input type="text" data-rp="${p}" value="${esc(v||'')}">`;
-  const rows=[];for(let L=0;L<=10;L++)rows.push(`<tr><td>${L}</td><td>${xpCost(r,L+1).toLocaleString()}</td><td>${xpForLevel(r,L).toLocaleString()}</td><td>${capFor(r,{cap:'std'},L)}</td><td>${capFor(r,{cap:'slow'},L)}</td></tr>`);
+  const rows=[];[0,1,2,3,4,5,6,7,8,9,10,15,19,20,21,22,29,30,31,39,40,50,60,70,80,90,99].filter(L=>L<=(+r.xp.max||100)).forEach(L=>rows.push(`<tr><td>${L}</td><td>${L?xpCost(r,L).toLocaleString():'start'}</td><td>${xpForLevel(r,L).toLocaleString()}</td><td>${capFor(r,{cap:'std'},L)}</td><td>${capFor(r,{cap:'slow'},L)}</td></tr>`));
   $('#ru-body').innerHTML=`
   <div class="rucard"><h2>Leveling</h2><div class="rugrid3">
     <label class="m"><span>XP for the first levels (comma separated)</span><input type="text" data-rpcosts value="${esc(r.xp.costs.join(', '))}"></label>
@@ -1980,8 +1980,10 @@ function renderRulesEd(){const r=ensureRules(W);const N=(p,v,st)=>`<input type="
     <label class="m"><span>Highest level</span>${N('xp.max',r.xp.max,1)}</label></div>
     <div class="rugrid3" style="margin-top:10px"><label class="m"><span>Stat cap: starts at</span>${N('caps.std.base',r.caps.std.base,1)}</label><label class="m"><span>goes up by</span>${N('caps.std.step',r.caps.std.step,1)}</label><label class="m"><span>every … levels</span>${N('caps.std.every',r.caps.std.every,1)}</label></div>
     <div class="rugrid3" style="margin-top:10px"><label class="m"><span>Slow cap (like Insight): starts at</span>${N('caps.slow.base',r.caps.slow.base,1)}</label><label class="m"><span>goes up by</span>${N('caps.slow.step',r.caps.slow.step,1)}</label><label class="m"><span>every … levels</span>${N('caps.slow.every',r.caps.slow.every,1)}</label></div>
+    <div class="rugrid3" style="margin-top:10px"><label class="m"><span>From level (0 turns this off)</span>${N('xp.lin.at',r.xp.lin.at,1)}</label><label class="m"><span>that level needs XP</span>${N('xp.lin.cost',r.xp.lin.cost,1)}</label><label class="m"><span>then each level adds (level ÷ 10, rounded down) ×</span>${N('xp.lin.step',r.xp.lin.step,1)}</label></div>
+    <p class="tip">${+r.xp.lin.at>0?`From level ${r.xp.lin.at}, each level needs the previous level's XP plus ${(Math.floor((+r.xp.lin.at+1)/10)*r.xp.lin.step).toLocaleString()}; from level 30 plus ${(3*r.xp.lin.step).toLocaleString()}, from level 40 plus ${(4*r.xp.lin.step).toLocaleString()}, and so on.`:'The step rule is off: every level keeps multiplying.'}</p>
     <p class="tip">Every character starts each sublevel at level 0. Each level gained gives one point to put into a stat of that sublevel; the cap limits how many points one stat can take.</p>
-    <table class="rutab"><tr><th>Level</th><th>XP to next level</th><th>Total XP to reach it</th><th>Stat cap</th><th>Slow cap</th></tr>${rows.join('')}</table></div>
+    <table class="rutab"><tr><th>Level</th><th>XP for this level</th><th>Total XP to reach it</th><th>Stat cap</th><th>Slow cap</th></tr>${rows.join('')}</table></div>
   <div class="rucard"><h2>Sublevels</h2><p class="tip" style="margin-top:0">Each sublevel has its own XP, level and stats. Rows on the card: L = points the player put in, T = training the writer gives, Total = both.</p>
     ${r.disciplines.map((d,i)=>`<div class="rusub" style="--dc:${d.color}"><div class="ruhead">${T(`disciplines.${i}.name`,d.name)}<input type="color" data-rp="disciplines.${i}.color" value="${d.color}"><select data-rp="disciplines.${i}.gives"><option value=""${!d.gives?' selected':''}>Levels give stat points only</option><option value="magic"${d.gives==='magic'?' selected':''}>Also counts toward magic energy levels</option><option value="body"${d.gives==='body'?' selected':''}>Also counts toward body property levels</option></select><button class="x" data-rudeld="${i}" title="Delete sublevel">×</button></div>
       <div class="rusubb">${ruImg(`disciplines.${i}.img`,d.img)}<div><table class="rutab"><tr><th>Stat</th><th>Short</th><th>Cap</th><th>Roll</th><th></th></tr>${d.stats.map((s,j)=>`<tr><td>${T(`disciplines.${i}.stats.${j}.name`,s.name)}</td><td>${T(`disciplines.${i}.stats.${j}.short`,s.short)}</td><td><select data-rp="disciplines.${i}.stats.${j}.cap"><option value="std"${s.cap!=='slow'?' selected':''}>Normal</option><option value="slow"${s.cap==='slow'?' selected':''}>Slow</option></select></td><td><select data-rp="disciplines.${i}.stats.${j}.die">${[20,12,10,8,6,4].map(n=>`<option value="${n}"${statDie(s)===n?' selected':''}>1d${n} + 1d(Total)</option>`).join('')}</select></td><td><button class="x" data-rudels="${i}|${j}" title="Delete stat">×</button></td></tr>`).join('')}</table><button class="btn sm" data-ruadds="${i}">+ Add stat</button></div></div></div>`).join('')}
@@ -2432,7 +2434,7 @@ window.addEventListener('blur',()=>{spaceDown=false;cStage.classList.remove('pan
 window.addEventListener('beforeunload',()=>{if(ME.map)makeThumb();flush()});
 
 /* ================= new version notice ================= */
-const BUILD='2026-12-09.12';
+const BUILD='2026-12-09.13';
 async function checkUpdate(){try{if(!/^https?:$/.test(location.protocol)||$('#updbar'))return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD){const b=h('<div class="updbar" id="updbar" role="status">A new version of PollyMorph is out. <button class="btn sm pri">Reload now</button></div>');$('button',b).onclick=()=>location.reload();document.body.append(b)}}catch(e){}}
 setTimeout(checkUpdate,15000);setInterval(checkUpdate,90000);
