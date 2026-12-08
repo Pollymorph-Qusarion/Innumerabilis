@@ -438,6 +438,27 @@ body.hasback .bar{padding-left:54px}body.hasback .scroll-screen{padding-top:48px
 .cav{width:26px;height:26px;border-radius:50%;background:#2a1600 center/cover no-repeat;border:1px solid var(--acc);display:flex;align-items:center;justify-content:center;font:700 12px Inter,sans-serif;color:var(--acc);flex:none}
 .ctab.map .cav{border-radius:5px;background-color:#1a2340}.ctab small{font-size:10.5px;color:var(--mute)}.ctab.hid{opacity:.55}
 .ctsep{flex:1;min-width:14px;align-self:stretch;border-right:1px solid #5d2700;margin-right:6px}.ctlab{font:700 18px/1 var(--hand);color:var(--acc);margin-right:2px}
+/* ===== game control (writer) ===== */
+.gmpage{width:min(1400px,96vw)}
+.gmgrid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
+.gmside{display:grid;gap:14px;position:sticky;top:10px}
+.gmbox{background:rgba(10,14,26,.94);border:1px solid #5d2700;padding:12px;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
+.gmh{font:700 13px/1 'Cinzel',serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 10px}
+.gmp{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border:1px solid transparent;background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+.gmp:hover{background:#10162a}.gmp.on{border-color:var(--acc);background:linear-gradient(90deg,rgba(253,154,0,.18),transparent)}
+.gmp .cav{width:36px;height:36px;font-size:15px}.gmpn{display:flex;flex-direction:column;min-width:0}.gmpn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gmpn small{color:var(--mute);font-size:12px}
+.gmrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.gmrow input{width:110px}.gmrow select{flex:1}
+.gmmap{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #1d1408}.gmmap b{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gmhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}.gmhead h2{font-size:30px}.cav.big{width:64px;height:64px;font-size:26px;border-width:2px}
+.gmbody{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:18px;align-items:start}
+.thumb.gmcard{height:440px;cursor:pointer;position:sticky;top:10px}
+.gmctl .rucard h2{font-size:20px}
+.gmxp,.gmres{border-left:3px solid var(--dc);padding:8px 10px;margin:8px 0;background:#0b1020}
+.gmxph{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.gmxph b{color:var(--dc);font:700 15px/1.1 'Cinzel',serif}
+.gmres{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gmres b{color:var(--dc);min-width:120px;font-weight:600}.gmval{min-width:80px;font-size:18px;font-weight:700}.gmval small{color:var(--mute);font-size:13px}.gmres input{width:90px}
+.gmmx{display:flex;gap:4px;align-items:center;font-size:12.5px;color:var(--mute)}.gmmx input{width:70px}
+.gmtr{border-top:1px solid #1d1408;padding:6px 0}.gmtr summary{cursor:pointer;font-weight:600}.gmtrg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+@media(max-width:1000px){.gmgrid,.gmbody{grid-template-columns:1fr}.gmside,.thumb.gmcard{position:static}}
 /* ===== type that fits the dark, orange-veined theme ===== */
 :root,:root[data-theme=light],:root[data-theme=dark]{--hand:'Cinzel',Georgia,serif;--ui:'Alegreya Sans',Inter,system-ui,sans-serif}
 body{font:15px/1.5 var(--ui)}button,input,select,textarea{font-family:var(--ui)}
@@ -618,6 +639,7 @@ h1,h2,h3,.brand,.bt,.wname,.modal h2{letter-spacing:.05em}
     <div class="pagehead">
       <input class="wname" id="wd-name" aria-label="World name">
       <span class="status"></span>
+      <button class="btn pri" data-go="gm">Game control</button>
       <button class="btn pri" id="wd-hostbtn">Host a live game</button>
       <button class="btn" id="wd-rules">Rules: levels and energies</button>
       <button class="btn" id="wd-preview">See it as a player</button>
@@ -638,6 +660,22 @@ h1,h2,h3,.brand,.bt,.wname,.modal h2{letter-spacing:.05em}
     <div class="grid" id="wd-chars"></div>
     <div class="sechead"><h2>Maps</h2><button class="btn pri" id="wd-newmap">Create a new map</button></div>
     <div class="grid" id="wd-maps"></div>
+  </div>
+</section>
+
+<!-- GAME CONTROL (writer) -->
+<section class="screen scroll-screen" id="scr-gm" hidden>
+  <div class="page gmpage">
+    <div class="crumb"><button data-go="world">World</button> / Game control</div>
+    <div class="pagehead"><h1>Game control</h1><span class="muted" id="gm-status"></span><button class="btn pri" id="gm-host">Host a live game</button></div>
+    <div class="gmgrid">
+      <aside class="gmside">
+        <div class="gmbox"><h3 class="gmh">Players and characters</h3><div id="gm-list"></div></div>
+        <div class="gmbox"><h3 class="gmh">Give everyone XP</h3><div id="gm-all"></div></div>
+        <div class="gmbox"><h3 class="gmh">Maps players can see</h3><div id="gm-maps"></div></div>
+      </aside>
+      <main id="gm-main"></main>
+    </div>
   </div>
 </section>
 
@@ -1721,7 +1759,7 @@ function libSaveImage(src,def){modal('Save to library',`<label class="lbl">Name<
   [{label:'Cancel'},{label:'Save',cls:'pri',act:m=>{const name=$('#sl-name',m).value.trim()||def;const li=newLibItem({type:'image',name,cat:$('#sl-cat',m).value||null,data:src,w:0,h:0});const im=new Image();im.onload=()=>{li.w=im.naturalWidth;li.h=im.naturalHeight;save()};im.src=src;toast(`Saved “${name}” to the library`)}}])}
 
 /* ================= ACCESS + ROUTING ================= */
-const writerScreens=['worlds','world','card','map','library','studio','rules'];
+const writerScreens=['worlds','world','card','map','library','studio','rules','gm'];
 function ghFromURL(){const m=location.hostname.match(/^([^.]+)\.github\.io$/i);if(!m)return null;const seg=location.pathname.split('/').filter(Boolean)[0];return{owner:m[1],repo:seg&&!/\.html?$/i.test(seg)?seg:m[1]+'.github.io'}}
 const GHPAGES=!!ghFromURL();
 const ghCfg=()=>LS.get('gh',{});
@@ -1834,7 +1872,7 @@ pcBody.querySelector('.pctabs').addEventListener('click',e=>{const b=e.target.cl
 function openOther(c){PC.c=c;PC.sel=null;PC.view=true;PC.gm=false;PC.back='pworld';show('pchar')}
 function openChar(c){PC.c=c;PC.sel=null;PC.view=false;if(NET.role==='player'&&NET.conn&&c.worldId===NET.worldId)NET.conn.send({t:'char',char:c,claim:true});if(NET.role==='host'&&NET.worldId===c.worldId)NET.players.forEach(p=>{if(p.charId===c.id)p.conn.send({t:'char',char:c})});show('pchar')}
 screens.pchar={enter(){renderCTabs();setPcTab(PC.tab||'card');$('#pc-gm').hidden=!PREVIEW||PC.view;$('#pc-gm').classList.toggle('on',PC.gm);$('#pc-name').value=PC.c.name;pstat('');renderPC();renderPCText();requestAnimationFrame(fitPC)}};
-$('#pc-back').onclick=()=>{rtip.style.display='none';show(PC.back==='world'?'world':'pworld')};
+$('#pc-back').onclick=()=>{rtip.style.display='none';show(PC.back==='world'||PC.back==='gm'?PC.back:'pworld')};
 $('#pc-gm').onclick=()=>{PC.gm=!PC.gm;$('#pc-gm').classList.toggle('on',PC.gm);renderPCText()};
 $('#pc-export').onclick=()=>exportChar(PC.c);
 $('#pc-name').oninput=e=>{PC.c.name=e.target.value;psave()};
@@ -2093,10 +2131,10 @@ function sendWorldToPlayers(){flush();NET.world=W.id===NET.worldId?W:NET.world;N
 function renderHostBar(){const el=$('#wd-host');if(!el)return;const live=NET.role==='host'&&W&&NET.worldId===W.id;
   if(!live){el.hidden=!(NET.role==='host');if(NET.role==='host')el.innerHTML=`<p>A game is live in another world.</p>`;$('#wd-hostbtn')&&($('#wd-hostbtn').hidden=NET.role==='host');if(!el.hidden)return;el.innerHTML='';renderWdCharsSafe();return}
   $('#wd-hostbtn').hidden=true;el.hidden=false;const L=[...NET.players.values()];
-  el.innerHTML=`<div class="hostbox"><div class="hostrow"><span class="livedot"></span><b class="hostt">Game is live</b><span class="muted">Code</span><code class="hcode">${NET.code}</code><input type="text" readonly value="${esc(joinLink(NET.code))}" class="hlink" aria-label="Link for players"><button class="btn sm" data-hcopy>Copy link</button><button class="btn sm" data-hsend>Send latest card and rules</button><button class="btn sm ghost" data-hstop>Stop game</button></div>
+  el.innerHTML=`<div class="hostbox"><div class="hostrow"><span class="livedot"></span><b class="hostt">Game is live</b><span class="muted">Code</span><code class="hcode">${NET.code}</code><input type="text" readonly value="${esc(joinLink(NET.code))}" class="hlink" aria-label="Link for players"><button class="btn sm pri" data-go="gm">Open game control</button><button class="btn sm" data-hcopy>Copy link</button><button class="btn sm" data-hsend>Send latest card and rules</button><button class="btn sm ghost" data-hstop>Stop game</button></div>
     <p class="tip" style="margin:6px 0 10px">Players open the link (or enter the code on the players' page), then pick their character. They can look at it and roll dice; click Allow editing to let a player change their card. Every change shows in Player changes below. Keep this tab open while you play.</p>
     <div class="hplayers">${L.length?L.map(p=>{const c=p.charId&&PDB.chars.find(x=>x.id===p.charId);return `<div class="hpl"><span class="livedot"></span><b>${esc(p.account?p.account.name:'Someone')}</b><span class="muted">${!p.account?(p.v>=2?'logging in…':'has an old version of the page open: ask them to refresh it (Ctrl+Shift+R)'):c?'playing '+esc(c.name):'choosing a character…'}</span>${p.account?`<button class="btn sm${p.edit?' on':''}" data-hedit="${esc(p.conn.id)}" title="${p.edit?'Click to make their character view only':'Let this player change their character'}">${p.edit?'Editing allowed':'Allow editing'}</button>`:''}${c?`<button class="btn sm pri" data-hopen="${c.id}">Open ${esc(c.name)}'s card</button>`:''}</div>`}).join(''):'<p class="muted">No players connected yet.</p>'}</div></div>`;
-  renderWdCharsSafe();if(cur==='pchar'||cur==='pmap')renderCTabs();if(cur==='world')renderAccounts()}
+  renderWdCharsSafe();if(cur==='pchar'||cur==='pmap')renderCTabs();if(cur==='world')renderAccounts();if(cur==='gm')renderGM()}
 function renderWdCharsSafe(){if(cur==='world'&&typeof renderWdChars==='function')renderWdChars()}
 function liveCharIds(){return new Set([...NET.players.values()].map(p=>p.charId).filter(Boolean))}
 /* accounts (kept by the writer) */
@@ -2198,12 +2236,12 @@ function playerMsg(m){if(!m||!m.t)return;
 function applyRemoteChar(c){NET.applying=true;const ex=PDB.chars.find(x=>x.id===c.id);if(ex){Object.keys(ex).forEach(k=>delete ex[k]);Object.assign(ex,c)}else PDB.chars.push(c);
   try{kv('readwrite','player',PDB)}catch(_){}
   if(cur==='pchar'&&PC.c&&PC.c.id===c.id){renderPC();const a=document.activeElement;if(a&&pcText.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))NET.pendingPanel=true;else{const wb=pcText.closest('.wb'),st=wb?wb.scrollTop:0;renderPCText();if(wb)wb.scrollTop=st}$('#pc-name').value=PC.c.name}
-  if(cur==='world')renderWdChars();if(cur==='pworld')renderPWorld();NET.applying=false}
+  if(cur==='world')renderWdChars();if(cur==='pworld')renderPWorld();if(cur==='gm')renderGM();NET.applying=false}
 pcText.addEventListener('focusout',()=>setTimeout(()=>{if(NET.pendingPanel&&!pcText.contains(document.activeElement)){NET.pendingPanel=false;renderPCText()}},0));
 function netQueue(c){if(NET.applying||!NET.role)return;clearTimeout(NET.sendT);NET.sendT=setTimeout(()=>{
   if(NET.role==='player'&&NET.conn&&c.worldId===NET.worldId)NET.conn.send({t:'char',char:c});
   if(NET.role==='host'){NET.players.forEach(p=>{if(p.charId===c.id)p.conn.send({t:'char',char:c})});sendOther(c)}},250)}
-function netChip(){let el=$('#netchip');if(!el){el=h('<button class="netchip" id="netchip"></button>');document.body.append(el);el.onclick=()=>{if(NET.role==='host'){W=DB.worlds.find(w=>w.id===NET.worldId)||W;show('world')}else if(NET.role==='player'&&PW)show('pworld')}}
+function netChip(){let el=$('#netchip');if(!el){el=h('<button class="netchip" id="netchip"></button>');document.body.append(el);el.onclick=()=>{if(NET.role==='host'){W=DB.worlds.find(w=>w.id===NET.worldId)||W;show('gm')}else if(NET.role==='player'&&PW)show('pworld')}}
   const n=NET.players.size;el.hidden=!NET.role;el.className='netchip'+(NET.role==='player'&&!NET.conn?' off':'');
   el.innerHTML=NET.role==='host'?`<span class="livedot"></span>Hosting · ${n} player${n==1?'':'s'}`:NET.role==='player'?`<span class="livedot"></span>${NET.conn?'In the game':'Disconnected'}`:'';
   const b=$('#pw-live');if(b){b.hidden=!(NET.role==='player'&&PW&&PW.id===NET.worldId);b.textContent=NET.conn?`Connected to the game (code ${NET.code}). The writer can see and change your character live.${NET.edit?' You can edit your character.':' Your character is view only until the writer gives you editing.'}`:'Disconnected from the game. Your changes are saved here and sent when you join again.';if(NET.account&&NET.conn&&!b.hidden)b.insertAdjacentHTML('beforeend',` <button class="linkbtn" data-logout>Log out (${esc(NET.account.name)})</button>`)}}
@@ -2261,6 +2299,60 @@ document.addEventListener('submit',e=>{const box=e.target.closest('.dicebox');if
 function rollStat(d,s){const r=PW&&PW.rules;if(!r||!PC.c)return;if(PC.view){toast('You can only roll for your own character');return}const D=r.disciplines.find(x=>x.id===d),S=D&&D.stats.find(x=>x.id===s);if(!S)return;const o=rcalc(r,rpOf(PC.c)),P=o.d[d].st[s].P;
   const parts=[{n:1,s:statDie(S),sg:1}];if(P>=1)parts.push({n:1,s:P,sg:1});
   doRoll(parts,`${S.name} (${D.name})`,diceCtx({dataset:{ctx:'pchar'}}).who,PC.c.worldId)}
+/* ================= GAME CONTROL (writer) ================= */
+const GM={sel:null,pending:false};
+function gmChars(){if(!W)return[];const live=NET.role==='host'&&NET.worldId===W.id?liveCharIds():new Set(),pl=[...NET.players.values()];
+  return PDB.chars.filter(c=>c.worldId===W.id).map(c=>({c,live:live.has(c.id),p:pl.find(p=>p.charId===c.id)})).sort((a,b)=>(b.live-a.live)||String(a.c.name).localeCompare(String(b.c.name)))}
+function gmCommit(c,note){c.updated=Date.now();try{kv('readwrite','player',PDB)}catch(_){}
+  if(NET.role==='host'&&NET.worldId===c.worldId){NET.players.forEach(p=>{if(p.charId===c.id)p.conn.send({t:'char',char:c})});sendOther(c)}
+  if(note){const L=chlogFor(c.worldId);L.unshift({id:uid(),t:Date.now(),cid:'gm',who:'Writer → '+c.name,items:[{l:note,note:1}]});if(L.length>300)L.length=300}
+  renderGM()}
+const avHTML=(c,cls)=>{const av=charAvatar(c);return `<span class="cav${cls?' '+cls:''}"${av?` style="background-image:url(${av})"`:''}>${av?'':esc((c.name||'?').trim().charAt(0).toUpperCase())}</span>`};
+function renderGM(){if(cur!=='gm'||!W)return;const a=document.activeElement;if(a&&$('#scr-gm').contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){GM.pending=true;return}GM.pending=false;
+  const L=gmChars(),r=W.rules,hosting=NET.role==='host'&&NET.worldId===W.id;
+  if(!L.some(x=>x.c.id===GM.sel))GM.sel=L.length?L[0].c.id:null;
+  $('#gm-status').innerHTML=hosting?`<span class="livedot"></span>Game is live · code <b>${NET.code}</b> · ${NET.players.size} connected`:'Not hosting right now. Changes reach players the next time they join.';
+  $('#gm-host').hidden=!!NET.role;
+  $('#gm-list').innerHTML=L.length?L.map(({c,live,p})=>`<button class="gmp${c.id===GM.sel?' on':''}" data-gsel="${c.id}">${avHTML(c)}<span class="gmpn"><b>${esc(c.name)}</b><small>${live?'<span class="livedot"></span>online':'offline'}${c.ownerName?' · '+esc(c.ownerName):''}${p&&p.edit?' · can edit':''}</small></span></button>`).join(''):'<p class="muted">No characters in this world yet. When players join your game and pick characters, they appear here.</p>';
+  $('#gm-all').innerHTML=r&&L.length?`<div class="gmrow"><select id="gm-alld" aria-label="Sublevel">${r.disciplines.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select></div><div class="gmrow"><input type="number" id="gm-allv" placeholder="XP amount" min="1" aria-label="XP amount"><button class="btn sm pri" id="gm-allgo">Give to ${hosting?'everyone online':'every character'}</button></div>`:'<p class="muted">Needs characters and rules first.</p>';
+  const sh=W.maps.filter(m=>m.shown!==false).length;
+  $('#gm-maps').innerHTML=W.maps.length?`<p class="tip" style="margin:0 0 6px">${sh} of ${W.maps.length} map${W.maps.length==1?'':'s'} shown to players. Click Shown or Hidden to switch.</p>`+W.maps.map(m=>`<div class="gmmap"><span class="cav" style="border-radius:5px${m.thumb?`;background-image:url(${m.thumb})`:''}">${m.thumb?'':MAPICO}</span><b title="${esc(m.name)}">${esc(m.name)}</b><button class="btn sm${m.shown===false?'':' on'}" data-gmvis="${m.id}" title="Click to ${m.shown===false?'show this map to':'hide this map from'} players">${m.shown===false?'Hidden':'Shown'}</button><button class="btn sm ghost" data-gmopen="${m.id}" title="Open in the map editor">Edit</button></div>`).join(''):'<p class="muted">No maps yet.</p>';
+  const it=L.find(x=>x.c.id===GM.sel),M=$('#gm-main');if(!it){M.innerHTML='<div class="empty">Pick a character on the left to control it.</div>';return}
+  const c=it.c,rp=rpOf(c),o=r?rcalc(r,rp):null;
+  let s=`<div class="gmhead">${avHTML(c,'big')}<div style="flex:1"><h2>${esc(c.name)}</h2><p class="muted" style="margin:2px 0 0">${it.live?'<span class="livedot"></span>Online now':'Offline'}${c.ownerName?' · played by '+esc(c.ownerName):''}</p></div>${it.p?`<button class="btn${it.p.edit?' on':''}" data-gedit="${c.id}">${it.p.edit?'Editing allowed (click to lock)':'Allow this player to edit'}</button>`:''}<button class="btn pri" data-gfull="${c.id}">Open full card</button></div>`;
+  s+=`<div class="gmbody"><div class="thumb gmcard" data-gfull="${c.id}" title="Open the full card">${cardThumb(charTpl(c),400,W)}</div><div class="gmctl">`;
+  if(!r)s+='<div class="rucard"><p class="muted" style="margin:0">This world has no rules yet, so there is no XP or mana to give. Set them up with “Rules: levels and energies” on the world page.</p></div>';
+  else{
+    s+=`<div class="rucard"><h2>Experience</h2>${r.disciplines.map(d=>{const x=o.d[d.id],pct=x.need?Math.round(x.into/x.need*100):100;return `<div class="gmxp" style="--dc:${d.color}"><div class="gmxph"><b>${esc(d.name)}</b><span>Level ${x.level}</span>${x.free?`<span class="rpfree">+${x.free} to spend</span>`:''}<span class="muted" style="margin-left:auto">${x.top?'Highest level':`${x.into.toLocaleString()} / ${x.need.toLocaleString()} XP`}</span></div><div class="xpbar"><i style="width:${pct}%"></i></div><div class="gmrow">${[10,50,100].map(v=>`<button class="btn sm" data-gxp="${d.id}|${v}">+${v} XP</button>`).join('')}<input type="number" data-gxpi="${d.id}" placeholder="Amount" aria-label="${esc(d.name)} XP amount"><button class="btn sm pri" data-gxpc="${d.id}">Give XP</button><button class="btn sm ghost" data-gxpt="${d.id}">Take XP</button></div></div>`}).join('')}</div>`;
+    ['magic','body'].forEach(g=>{const R=r.resources.filter(x=>x.group===g);if(!R.length)return;
+      s+=`<div class="rucard"><h2>${GROUP_NAMES[g]}</h2>${R.map(x=>{const v=o.res[x.id];return `<div class="gmres" style="--dc:${x.color}"><b>${esc(x.name)}</b><span class="gmval">${v.cur}${v.hasMax?` <small>/ ${v.max}</small>`:''}</span><button class="btn sm" data-gres="${x.id}|-1" aria-label="Take 1 ${esc(x.name)}">−1</button><button class="btn sm" data-gres="${x.id}|1" aria-label="Give 1 ${esc(x.name)}">+1</button><input type="number" data-gresi="${x.id}" placeholder="Amount" aria-label="${esc(x.name)} amount"><button class="btn sm pri" data-gresc="${x.id}|1">Give</button><button class="btn sm ghost" data-gresc="${x.id}|-1">Take</button>${v.hasMax?`<button class="btn sm" data-gfill="${x.id}">Refill to max</button>`:''}${!x.levelable?`<label class="gmmx">Max <input type="number" data-gmx="${x.id}" value="${rp.mx[x.id]??''}"></label>`:''}</div>`}).join('')}</div>`});
+    s+=`<div class="rucard"><h2>Training</h2><p class="tip" style="margin-top:0">Training (T) adds to a stat on top of the points the player spent. Open a sublevel to change it.</p>${r.disciplines.map(d=>`<details class="gmtr"><summary style="color:${d.color}">${esc(d.name)}</summary><div class="gmtrg">${d.stats.map(st=>{const v=o.d[d.id].st[st.id];return `<label class="m"><span>${esc(st.name)} · total ${v.P}</span><input type="number" data-gtr="${d.id}|${st.id}" value="${v.T}"></label>`}).join('')}</div></details>`).join('')}</div>`;
+    if(r.attrs.length)s+=`<div class="rucard"><h2>Attributes</h2><div class="gmtrg">${r.attrs.map(a=>`<label class="m"><span>${esc(a.name)}</span><input type="number" data-gat="${a.id}" value="${rp.at[a.id]??''}"></label>`).join('')}</div></div>`}
+  M.innerHTML=s+'</div></div>'}
+$('#scr-gm').addEventListener('click',e=>{const b=e.target.closest('[data-gsel],[data-gfull],[data-gedit],[data-gxp],[data-gxpc],[data-gxpt],[data-gres],[data-gresc],[data-gfill],[data-gmvis],[data-gmopen],#gm-allgo,#gm-host');if(!b||!W)return;const ds=b.dataset,r=W.rules,c=PDB.chars.find(x=>x.id===GM.sel);
+  if(b.id==='gm-host'){startHosting().then(renderGM);return}
+  if(ds.gsel){GM.sel=ds.gsel;renderGM();return}
+  if(ds.gfull){const ch=PDB.chars.find(x=>x.id===ds.gfull);if(ch){PW=W;PREVIEW=true;PC.gm=true;PC.back='gm';openChar(ch)}return}
+  if(ds.gedit){const p=[...NET.players.values()].find(q=>q.charId===ds.gedit);if(p){setEdit(p,!p.edit);renderGM()}return}
+  if(ds.gmvis){const m=W.maps.find(x=>x.id===ds.gmvis);if(m){m.shown=m.shown===false;save();if(NET.role==='host'&&NET.worldId===W.id){flush();NET.players.forEach(p=>{if(p.account)p.conn.send({t:'world',world:W})})}toast(m.shown?`Players can now see “${m.name}”`:`“${m.name}” is hidden from players`);renderGM()}return}
+  if(ds.gmopen){const m=W.maps.find(x=>x.id===ds.gmopen);if(m)openMap(m);return}
+  if(b.id==='gm-allgo'){const d=$('#gm-alld').value,v=parseFloat($('#gm-allv').value),D=r&&r.disciplines.find(x=>x.id===d);if(!D)return;if(!(v>0)){toast('Write how much XP to give');return}
+    const T=gmChars().filter(x=>NET.role==='host'&&NET.worldId===W.id?x.live:true);if(!T.length){toast('Nobody to give XP to');return}
+    T.forEach(({c:ch})=>{const p2=rpOf(ch);p2.xp[d]=Math.max(0,(+p2.xp[d]||0)+v);gmCommit(ch,`Gave ${v} ${D.name} XP`)});toast(`Gave ${v} ${D.name} XP to ${T.length} character${T.length==1?'':'s'}`);return}
+  if(!c||!r)return;const rp=rpOf(c);
+  const addXp=(d,v)=>{const D=r.disciplines.find(x=>x.id===d),before=rcalc(r,rp).d[d].level;rp.xp[d]=Math.max(0,(+rp.xp[d]||0)+v);const after=rcalc(r,rp).d[d].level;gmCommit(c,`${v>0?'Gave':'Took'} ${Math.abs(v)} ${D.name} XP`);toast(after>before?`${c.name} reached level ${after} in ${D.name}!`:`${v>0?'Gave':'Took'} ${Math.abs(v)} ${D.name} XP`)};
+  if(ds.gxp){const[d,v]=ds.gxp.split('|');addXp(d,+v);return}
+  if(ds.gxpc||ds.gxpt){const d=ds.gxpc||ds.gxpt,v=parseFloat($(`[data-gxpi="${d}"]`).value);if(!(v>0)){toast('Write an XP amount first');return}addXp(d,ds.gxpt?-v:v);return}
+  const resAdd=(id,dv)=>{const X=r.resources.find(x=>x.id===id),v=rcalc(r,rp).res[id];let n=v.cur+dv;n=v.hasMax?clamp(n,0,v.max):Math.max(0,n);rp.cur[id]=n;gmCommit(c,`${X.name}: ${v.cur} → ${n}`)};
+  if(ds.gres){const[id,dv]=ds.gres.split('|');resAdd(id,+dv);return}
+  if(ds.gresc){const[id,sg]=ds.gresc.split('|'),v=parseFloat($(`[data-gresi="${id}"]`).value);if(!(v>0)){toast('Write an amount first');return}resAdd(id,v*+sg);return}
+  if(ds.gfill){const X=r.resources.find(x=>x.id===ds.gfill);delete rp.cur[ds.gfill];gmCommit(c,`Refilled ${X.name}`);return}});
+$('#scr-gm').addEventListener('change',e=>{const t=e.target,ds=t.dataset,c=PDB.chars.find(x=>x.id===GM.sel),r=W&&W.rules;if(!c||!r||!(ds.gtr||ds.gat||ds.gmx))return;const rp=rpOf(c),v=t.value===''?null:parseFloat(t.value);if(v!=null&&isNaN(v))return;t.blur();
+  if(ds.gtr){const[d,s]=ds.gtr.split('|');rp.tr[d]=rp.tr[d]||{};rp.tr[d][s]=v||0;const S=r.disciplines.find(x=>x.id===d).stats.find(x=>x.id===s);gmCommit(c,`${S.name} training set to ${v||0}`)}
+  if(ds.gat){rp.at[ds.gat]=v;const A=r.attrs.find(x=>x.id===ds.gat);gmCommit(c,`${A.name} set to ${v??0}`)}
+  if(ds.gmx){rp.mx[ds.gmx]=v;gmCommit(c,`${r.resources.find(x=>x.id===ds.gmx).name} max set to ${v??0}`)}});
+$('#scr-gm').addEventListener('focusout',()=>setTimeout(()=>{if(GM.pending&&!$('#scr-gm').contains(document.activeElement))renderGM()},0));
+screens.gm={enter(){if(!W){show('worlds');return}PW=W;renderGM()}};
 /* ================= keyboard ================= */
 document.addEventListener('keydown',e=>{
   if(e.altKey&&e.key==='ArrowLeft'&&!typing(e)){e.preventDefault();goBack();return}
