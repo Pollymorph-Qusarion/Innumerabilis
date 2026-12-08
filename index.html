@@ -6,13 +6,13 @@
 <title>Worldforge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600&family=MedievalSharp&family=Spectral:ital,wght@0,400;0,600;1,400&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Patrick+Hand&Cinzel:wght@500;700&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600&family=MedievalSharp&family=Spectral:ital,wght@0,400;0,600;1,400&family=Uncial+Antiqua&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a quiet, capable workshop tool for a game writer; the work is the star
-   IDEA: a cartographer's and scribe's desk: dark bench, parchment cards, brass accents
-   PICTURE: the card / map canvas itself, floating panels around it like tools on a desk
-   COLOUR and TYPE: ink-black bench, parchment, one brass accent; Cinzel for titles, Inter for UI
-   LAYOUT: full-screen editors with movable windows; simple list screens for worlds */
+/* VOICE: the Season 14 player card brought to life: night-dark, bold, a little wild
+   IDEA: the card's own art: navy cells framed by orange shard banners with brown outlines
+   PICTURE: the card / map canvas itself; panels look like the card's labelled frames
+   COLOUR and TYPE: navy #0a0e1a, orange #fd9a00, outline brown #5d2700, glowing veins; hand-lettered Amatic SC headings, Inter UI
+   LAYOUT: full-screen editors with movable windows; octagon-cut corners like the card's slots */
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;
 --bg:#0a090c;--panel:#141217;--panel2:#1c1920;
 --line:#2a2630;--ink:#e6e0d6;--mute:#8a8394;
@@ -176,6 +176,10 @@ input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
 .pick .pside{border-right:1px solid var(--line);padding-right:8px;max-height:60vh;overflow:auto}
 .pick .pgrid{max-height:56vh;overflow:auto;margin-top:10px}
 @media(max-width:900px){.libwrap{grid-template-columns:170px minmax(0,1fr)}.libdetail{position:fixed;right:0;top:0;bottom:0;z-index:40;box-shadow:-20px 0 40px rgba(0,0,0,.5)}.pick{grid-template-columns:1fr}.pick .pside{display:none}}
+.bpic{position:absolute;inset:0;background-position:center;background-repeat:no-repeat;border-radius:inherit}
+.bpic.empty{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,rgba(253,154,0,.07) 0 14px,transparent 14px 28px);color:rgba(253,154,0,.55);font:600 18px Inter,sans-serif}
+.it-pic{padding:0}#pc-stage .it-pic{cursor:pointer}
+.it-box.ruled{padding:0 .2em}.ruled .btext{overflow:hidden;white-space:pre;text-overflow:clip}
 /* editor bars */
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);z-index:20;position:relative}
 .bar .title-in{width:220px;font-weight:600;background:transparent;border-color:transparent}
@@ -289,6 +293,59 @@ input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
 .toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:700px){.bar .title-in{width:140px}.dims,.bar .status{display:none}}
+
+/* ===== Season 14 theme ===== */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#04060c;--panel:#0a0e1a;--panel2:#10162a;--line:#5d2700;--ink:#f6e7cf;--mute:#b68f66;--acc:#fd9a00;--acc-ink:#2b1300;--sel:#3fd6ff;--danger:#ff5a3c;--stage:#020307;--dot:#131a33;--hand:'Amatic SC','Patrick Hand',cursive;--cut:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)}
+*{scrollbar-color:#6b3200 transparent}
+body{background:#04060c url(theme/veins.jpg) center/cover fixed}
+.scroll-screen{background:linear-gradient(rgba(4,6,12,.55),rgba(4,6,12,.8))}
+h1,h2,h3,.brand,.bt,.wname,.modal h2{font-family:var(--hand);font-weight:700;letter-spacing:.03em;color:var(--acc)}
+.brand{font-size:clamp(64px,9vw,96px);line-height:.9;text-shadow:0 2px 0 #5d2700}
+.pagehead h1{font-size:clamp(42px,5vw,56px)}.sechead h2{font-size:36px}.tbody h3{font-size:28px;line-height:1}
+.wname{font-size:clamp(40px,5vw,54px);color:var(--acc)}.dhead .wname{font-size:38px}
+.lmhead h1{font-size:44px}.modal h2{font-size:38px}.bt{font-size:28px}
+.lede{color:#d9c3a3}
+.btn{border-radius:0;clip-path:var(--cut);background:#0d1324;border-color:#6b3200;padding:0 16px}
+.btn:hover{border-color:var(--acc);background:#151d36}
+.btn.pri{background:linear-gradient(180deg,#ffb633,#f08400);color:#2b1300;font-weight:600;border-color:#a85200}
+.btn.pri:hover{background:linear-gradient(180deg,#ffc24f,#fd9a00)}
+.btn.ghost{background:transparent;border-color:transparent}.btn.ghost:hover{border-color:#6b3200}
+.btn.on,.tg.on{background:linear-gradient(180deg,#ffb633,#f08400);color:#2b1300;border-color:#a85200}
+.btn.danger{background:#b3260f;border-color:#ff5a3c}
+.tg{border-radius:0;clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px);background:#0d1324;border-color:#6b3200}
+input[type=text],input[type=password],input[type=number],select,textarea,input[type=color]{background:#060a15;border-color:#4d2200;border-radius:0}
+input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{border-color:var(--acc)}
+.bar{background:linear-gradient(180deg,#0e1427,#070a15);border-bottom:2px solid var(--acc);box-shadow:0 2px 0 #5d2700,0 8px 24px rgba(0,0,0,.5)}
+.opts{background:#0a0f1e;border-bottom:1px solid #5d2700}
+.win{border-radius:0;border:1px solid #8a4300;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);background:rgba(8,12,24,.97)}
+.wh{background:linear-gradient(90deg,#b85a00,#fd9a00 30%,#ffb633 50%,#fd9a00 70%,#b85a00);border-bottom:2px solid #5d2700;padding:5px 8px 5px 14px}
+.wh b{font:700 24px/1 var(--hand);color:#2b1300;letter-spacing:.04em}
+.wh .grip{background:radial-gradient(#5d2700 1.2px,transparent 1.3px) 0 0/5px 5px}
+.wmin{color:#2b1300}.wmin:hover{background:rgba(43,19,0,.15)}
+.sec{border-top-color:#3a1a03}.sec h4{font:700 20px/1.1 var(--hand);color:var(--acc);letter-spacing:.03em}
+.tile,.ltile{border-radius:0;border-color:#6b3200;background:#0a0e1a;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px)}
+.tile:hover,.ltile:hover,.ltile.on{border-color:var(--acc)}
+.thumb{background:#02040a;border-bottom:2px solid var(--acc);box-shadow:0 2px 0 #5d2700}
+.tbody p{color:#c09a70}
+.empty{border-radius:0;border:1px dashed #8a4300;background:rgba(10,14,26,.8)}
+.role,.size,.lnk,.rule,.tpg{border-radius:0}
+.size{border-color:#6b3200;background:#0d1324}.size.on{border-color:var(--acc)}.size i{background:#5d2700;border-color:var(--acc)}
+.modal{border-radius:0;border:1px solid var(--acc);background:#0a0e1a;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px)}
+.mback{background:rgba(2,3,8,.72)}
+.toast{background:linear-gradient(180deg,#ffb633,#f08400);color:#2b1300;border-radius:0;clip-path:var(--cut);font-weight:600}
+.hero{border-bottom:2px solid var(--acc);box-shadow:0 2px 0 #5d2700;min-height:300px}
+.hero .lede{font-size:18px}
+.libside{background:rgba(8,12,24,.96);border-right:1px solid #5d2700}
+.libdetail{background:rgba(8,12,24,.98);border-left:1px solid #5d2700}
+.lnav.on{background:linear-gradient(90deg,rgba(253,154,0,.22),transparent);color:var(--acc)}
+.lhead{font:700 19px/1 var(--hand);color:var(--acc);letter-spacing:.03em}
+.lthumb{border-bottom:1px solid #5d2700}
+.wiki h2,.wiki h3{font-family:var(--hand);color:var(--acc)}.wiki h2{font-size:34px}.wiki h3{font-size:26px}
+.note{border-radius:0;background:rgba(253,154,0,.1);border-color:#8a4300}
+.badge{border-radius:0;clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px)}
+.hint{border-radius:0;background:rgba(10,14,26,.92);border-color:#5d2700;clip-path:var(--cut)}
+.stage{background-color:#020307}
+.ptb label{color:#d9b48a}
 </style>
 </head>
 <body>
@@ -297,12 +354,11 @@ input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
 <section class="screen scroll-screen" id="scr-home">
   <div class="hero">
     <svg class="hero-art" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1520"/><stop offset="1" stop-color="#0a090c"/></linearGradient></defs>
-      <rect width="1200" height="260" fill="url(#hg)"/>
-      <g fill="#d9a744" opacity=".5"><circle cx="140" cy="50" r="1.5"/><circle cx="380" cy="30" r="1"/><circle cx="520" cy="70" r="1.6"/><circle cx="760" cy="40" r="1.2"/><circle cx="930" cy="80" r="1.5"/><circle cx="1080" cy="34" r="1"/></g>
-      <path d="M0 230 L120 150 L200 200 L320 110 L430 190 L540 130 L650 210 L780 120 L880 180 L1000 100 L1110 170 L1200 140 V260 H0Z" fill="#141217"/>
-      <path d="M0 260 L160 200 L300 240 L470 180 L620 245 L800 190 L960 240 L1100 205 L1200 230 V260Z" fill="#0a090c"/>
-      <circle cx="1010" cy="70" r="26" fill="none" stroke="#d9a744" stroke-width="1.5" opacity=".7"/>
+      <defs><linearGradient id="hfade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#04060c" stop-opacity=".96"/><stop offset=".42" stop-color="#04060c" stop-opacity=".88"/><stop offset=".62" stop-color="#04060c" stop-opacity="0"/></linearGradient></defs>
+      <g stroke="#5d2700" stroke-width="3" stroke-linejoin="round"><path d="M1010 300L-289 255L-246 -36Z" fill="#fd9a00"/><path d="M1010 300L-246 -36L-138 -310Z" fill="#e07a00"/><path d="M1010 300L-138 -310L-0 -518Z" fill="#ffb33d"/><path d="M1010 300L-0 -518L157 -681Z" fill="#c96400"/><path d="M1010 300L157 -681L321 -802Z" fill="#fd9a00"/><path d="M1010 300L321 -802L502 -897Z" fill="#a84f00"/><path d="M1010 300L502 -897L696 -961Z" fill="#ffb33d"/><path d="M1010 300L696 -961L897 -995Z" fill="#e07a00"/><path d="M1010 300L897 -995L1101 -997Z" fill="#fd9a00"/><path d="M1010 300L1101 -997L1302 -967Z" fill="#c96400"/><path d="M1010 300L1302 -967L1497 -905Z" fill="#ffb33d"/><path d="M1010 300L1497 -905L1699 -802Z" fill="#e07a00"/><path d="M1010 300L1699 -802L1897 -651Z" fill="#fd9a00"/><path d="M1010 300L1897 -651L2088 -427Z" fill="#a84f00"/><path d="M1010 300L2088 -427L2232 -145Z" fill="#ffb33d"/><path d="M1010 300L2232 -145L2309 255Z" fill="#e07a00"/></g>
+      <path d="M840 260L930 150L1010 196L1090 150L1180 260Z" fill="#0a0e1a" stroke="#5d2700" stroke-width="5"/>
+      <path d="M985 214h50l16 16v40h-82v-40z" fill="#0a0e1a" stroke="#fd9a00" stroke-width="3"/>
+      <rect width="1200" height="260" fill="url(#hfade)"/>
     </svg>
     <div class="page hero-in">
       <h1 class="brand">Worldforge</h1>
@@ -493,8 +549,9 @@ function getPath(o,p){return p.split('.').reduce((a,k)=>a==null?a:a[k],o)}
 const typing=e=>{const t=e.target;return t&&(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&/text|number|search/.test(t.type))||t.isContentEditable)};
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
 function pickFiles(accept,multiple,cb){const i=document.createElement('input');i.type='file';i.accept=accept;i.multiple=multiple;i.onchange=()=>cb([...i.files]);i.click()}
+function shrinkImage(file,max,cb){if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.86))};im.src=r.result};r.readAsDataURL(file)}
 function readImages(files,cb){files.filter(f=>/^image\//.test(f.type)).forEach(f=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>cb(r.result,im.naturalWidth,im.naturalHeight,f.name.replace(/\.[^.]+$/,''));im.src=r.result};r.readAsDataURL(f)})}
-const FONTS={'Spectral':"'Spectral',Georgia,serif",'Cinzel':"'Cinzel',Georgia,serif",'IM Fell English':"'IM Fell English',Georgia,serif",'Uncial Antiqua':"'Uncial Antiqua',Georgia,serif",'MedievalSharp':"'MedievalSharp',Georgia,serif",'Inter':"'Inter',system-ui,sans-serif",'Monospace':"ui-monospace,Menlo,monospace"};
+const FONTS={'Patrick Hand':"'Patrick Hand',cursive",'Amatic SC':"'Amatic SC',cursive",'Spectral':"'Spectral',Georgia,serif",'Cinzel':"'Cinzel',Georgia,serif",'IM Fell English':"'IM Fell English',Georgia,serif",'Uncial Antiqua':"'Uncial Antiqua',Georgia,serif",'MedievalSharp':"'MedievalSharp',Georgia,serif",'Inter':"'Inter',system-ui,sans-serif",'Monospace':"ui-monospace,Menlo,monospace"};
 const fontCSS=f=>FONTS[f]||FONTS.Spectral;
 const fontOpts=Object.keys(FONTS).map(f=>[f,f]);
 
@@ -651,9 +708,10 @@ function boxHTML(b){const num=b.kind==='number';
   const lab=b.showLabel?`<div class="blabel" style="color:${b.labelColor};font-size:${Math.max(10,R(b.size*.55))}px">${esc(b.label)}</div>`:'';let inner;
   if(num){const v=+b.value||0,hasMax=nn(b.max);let bar='';
     if(b.style==='bar'&&hasMax){const lo=nn(b.min)?+b.min:0,pct=+b.max>lo?clamp((v-lo)/(+b.max-lo)*100,0,100):0;bar=`<div class="nbar" style="background:${hexA(b.color,.15)}"><i style="width:${pct}%;background:${b.barColor}"></i></div>`}
-    inner=`<div class="nval" style="justify-content:${JC[b.align]||'center'}">${esc(fmtNum(b,v))}${b.style==='bar'&&hasMax?`<small>/ ${esc(String(b.max))}</small>`:''}</div>${bar}`}
-  else inner=`<div class="btext">${esc(b.text)}</div>`;
-  return `<div data-id="${b.id}" class="it it-box${num?' it-num':''}${b.locked?' locked':''}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;background:${hexA(b.bg,b.bgOpacity)};border:${b.borderW}px solid ${b.borderColor};border-radius:${b.radius}px;color:${b.color};font-family:${fontCSS(b.font)};font-size:${b.size}px;text-align:${b.align};font-weight:${b.bold?700:400};font-style:${b.italic?'italic':'normal'}">${lab}${inner}</div>`}
+    inner=`<div class="nval" style="justify-content:${JC[b.align]||'center'}">${b.blankZero&&!v?'':esc(fmtNum(b,v))}${b.style==='bar'&&hasMax?`<small>/ ${esc(String(b.max))}</small>`:''}</div>${bar}`}
+  else if(b.kind==='picture')inner=b.img?`<div class="bpic" style="background-image:url(${b.img});background-size:${b.fit||'cover'}"></div>`:`<div class="bpic empty"><span>${esc(b.label||'Picture')}</span></div>`;
+  else inner=`<div class="btext"${b.pitch>0?` style="line-height:${b.pitch}px"`:''}>${esc(b.text)}</div>`;
+  return `<div data-id="${b.id}" class="it it-box${num?' it-num':''}${b.kind==='picture'?' it-pic':''}${b.pitch>0?' ruled':''}${b.locked?' locked':''}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;background:${hexA(b.bg,b.bgOpacity)};border:${b.borderW}px solid ${b.borderColor};border-radius:${b.radius}px;color:${b.color};font-family:${fontCSS(b.font)};font-size:${b.size}px;text-align:${b.align};font-weight:${b.bold?700:400};font-style:${b.italic?'italic':'normal'}">${lab}${inner}</div>`}
 function itemHTML(world,it){const lk=it.locked?' locked':'';
   if(it.type==='text'){const st=`left:${it.x}px;top:${it.y}px;${it.auto?'':`width:${it.w}px;height:${it.h}px;`}transform:rotate(${it.rot||0}deg);opacity:${it.opacity??1};font-family:${fontCSS(it.font)};font-size:${it.size}px;color:${it.color};text-align:${it.align};font-weight:${it.bold?700:400};font-style:${it.italic?'italic':'normal'};line-height:${it.lh||1.2};letter-spacing:${it.ls||0}em;white-space:${it.auto?'pre':'pre-wrap'};${it.strokeW?`-webkit-text-stroke:${it.strokeW*2}px ${it.strokeColor};paint-order:stroke fill;`:''}${it.shadow?'text-shadow:0 2px 6px rgba(0,0,0,.55);':''}`;
     return `<div data-id="${it.id}" class="it it-text${lk}" style="${st}"><div class="ttext">${it.text?esc(it.text):'&#8203;'}</div></div>`}
@@ -670,7 +728,9 @@ function cardHTML(world,t){const b=t.bg,L=t.layout;
   if(b.img&&world.assets[b.img])s+=`<div class="cbg" style="background-image:url(${world.assets[b.img]});${fitCSS(b.fit)};opacity:${b.imgOpacity}"></div>`;
   layoutRects(t).forEach(r=>s+=`<div class="lpanel" style="left:${R(r.x)}px;top:${R(r.y)}px;width:${R(r.w)}px;height:${R(r.h)}px;background:${hexA(L.color,L.opacity)};border-radius:${L.radius}px;border:${L.strokeW}px solid ${L.stroke}"></div>`);
   if(t.border.w>0)s+=`<div class="cborder" style="border:${t.border.w}px solid ${t.border.color};border-radius:${t.border.r}px"></div>`;
-  t.items.forEach(it=>s+=itemHTML(world,it));return s+'</div>'}
+  t.items.forEach(it=>{if(it.choiceSet&&choiceOf(t,it.choiceSet)!==it.choiceOpt)return;s+=itemHTML(world,it)});return s+'</div>'}
+function choiceSets(t){const o={};t.items.forEach(i=>{if(i.choiceSet){(o[i.choiceSet]=o[i.choiceSet]||[]);if(!o[i.choiceSet].includes(i.choiceOpt))o[i.choiceSet].push(i.choiceOpt)}});return o}
+function choiceOf(t,set){const c=t.choices&&t.choices[set];const opts=t.items.filter(i=>i.choiceSet===set).map(i=>i.choiceOpt);return opts.includes(c)?c:opts[0]}
 function cloneItem(it){const c=JSON.parse(JSON.stringify(it));c.id=uid();if(c.boxes)c.boxes.forEach(b=>b.id=uid());return c}
 function pruneAssets(w){const used=new Set();w.templates.forEach(t=>{t.bg.img&&used.add(t.bg.img);t.items.forEach(i=>i.asset&&used.add(i.asset))});w.maps.forEach(m=>m.layers.forEach(l=>l.asset&&used.add(l.asset)));Object.keys(w.assets).forEach(k=>{if(!used.has(k))delete w.assets[k]})}
 
@@ -789,7 +849,7 @@ function toggleLock(){const f=CE.sel&&findItem(CE.sel);if(!f)return;const it=f.i
   else{const hs=findHost(it);if(hs){attachTo(it,hs);toast(`Locked to “${hostName(hs.id)}”. It now moves with it.`)}else{it.locked=true;toast('Locked in place')}}
   save();renderCard();renderProps();renderOpts()}
 /* --- inline text editing (Photoshop-style) --- */
-const isTextual=it=>it&&(it.type==='text'||(it.type==='box'&&it.kind!=='number'));
+const isTextual=it=>it&&(it.type==='text'||(it.type==='box'&&it.kind!=='number'&&it.kind!=='picture'));
 function startInline(id,ev,o={}){const f=findItem(id);if(!f||!isTextual(f.item))return;const it=f.item;
   if(!o.noHist)pushHist();CE.sel=id;renderCard();renderProps();markText();renderOpts();
   const node=cWorld.querySelector(`[data-id="${id}"]`);if(!node)return;const tx=node.querySelector(it.type==='text'?'.ttext':'.btext');if(!tx)return;
@@ -851,7 +911,7 @@ function addItem(it){pushHist();CE.tpl.items.push(it);CE.sel=it.id;save();render
 function addImages(files,at){readImages(files,(src,nw,nh,name)=>{const c=at||viewCenterCard(),s=Math.min(1,CE.tpl.w*.5/nw,CE.tpl.h*.5/nh),w=R(nw*s),hh=R(nh*s);
   addItem({id:uid(),type:'image',name,asset:(()=>{const id='a'+uid();W.assets[id]=src;return id})(),x:R(c.x-w/2),y:R(c.y-hh/2),w,h:hh,rot:0,opacity:1,flipX:false,flipY:false,locked:false,anchor:null})})}
 function addField(kind){const t=CE.tpl,c=viewCenterCard(),fs=baseFs(),f=CE.sel&&findItem(CE.sel),g=f?(f.parent||(f.item.type==='group'?f.item:null)):null;
-  const mk=(l,size)=>kind==='number'?newNumBox(l,size):newBox(l,size);
+  const mk=(l,size)=>kind==='number'?newNumBox(l,size):kind==='picture'?Object.assign(newBox('Picture',size),{kind:'picture',img:null,fit:'cover',showLabel:false}):newBox(l,size);
   if(g){pushHist();const last=g.boxes[g.boxes.length-1];const b=mk(kind==='number'?'Number':'Field '+(g.boxes.length+1),last?last.size:fs);
     if(last){Object.assign(b,{x:last.x,y:Math.min(g.h-30,last.y+last.h+8),w:last.w,h:last.h});(kind==='number'?['font','color','labelColor']:['font','color','labelColor','bg','bgOpacity','borderColor','borderW','radius']).forEach(k=>b[k]=last[k])}else Object.assign(b,{x:12,y:12,w:g.w-24,h:R(fs*2.8)});
     g.boxes.push(b);CE.sel=b.id;save();renderCard();renderProps();renderText();renderOpts()}
@@ -884,7 +944,7 @@ let ornColor='#8a6a3e';
 function renderTools(){const t=CE.tpl,L=t.layout,b=t.bg;
   cTools.innerHTML=`
   <div class="sec"><h4>Library</h4><div class="btns"><button class="btn sm pri" data-act="libins">Insert from library</button><button class="btn sm" data-act="libopen">Open Library</button></div><p class="tip" style="margin:0">To reuse something, select it and click “Save to library” in the bar above.</p></div>
-  <div class="sec"><h4>Text and numbers</h4><div class="btns"><button class="btn sm pri" data-act="ttool">Text tool (T)</button><button class="btn sm" data-act="group">Text group</button><button class="btn sm" data-act="box">Text box</button><button class="btn sm" data-act="num">Number bar</button><button class="btn sm" data-act="pm">+ / − button</button><button class="btn sm" data-act="rules">Connections</button></div>
+  <div class="sec"><h4>Text and numbers</h4><div class="btns"><button class="btn sm pri" data-act="ttool">Text tool (T)</button><button class="btn sm" data-act="group">Text group</button><button class="btn sm" data-act="box">Text box</button><button class="btn sm" data-act="num">Number bar</button><button class="btn sm" data-act="pic">Picture box</button><button class="btn sm" data-act="pm">+ / − button</button><button class="btn sm" data-act="rules">Connections</button></div>
     <p class="tip">Boxes and number bars go into the selected group, or a new one. To put text on a picture, select the picture first.</p></div>
   <div class="sec"><h4>Images and decorations</h4>
     <div class="btns"><button class="btn sm pri" data-act="png">Add image (PNG, JPG)</button><button class="btn sm" data-act="rect">Rectangle</button><button class="btn sm" data-act="ellipse">Ellipse</button><button class="btn sm" data-act="line">Line</button></div>
@@ -919,6 +979,7 @@ cTools.addEventListener('click',e=>{const a=e.target.closest('[data-act],[data-o
     case 'group':{const w=R(t.w*.45),hh=R(t.h*.22);addItem(newGroup('New group',c.x-w/2,c.y-hh/2,w,hh,['Field 1','Field 2','Field 3'],'v',fs));break}
     case 'box':addField('text');break;
     case 'num':addField('number');break;
+    case 'pic':addField('picture');break;
     case 'pm':{const bs=R(fs*2);const b=newBtn('+',1,null,c.x-bs/2,c.y-bs/2,bs);const nb=numBoxesOf(t);if(nb.length===1)b.target=nb[0].b.id;addItem(b);toast('Pick which number bar it changes in Properties');break}
     case 'png':pickFiles('image/png,image/jpeg,image/webp,image/*',true,fs2=>addImages(fs2));break;
     case 'rect':case 'ellipse':{const w=R(s*.25),hh=R(s*.18);addItem({id:uid(),type:'shape',shape:a.dataset.act,fill:'#ffffff',fillOpacity:.4,stroke:'#5a3d1e',strokeW:2,radius:10,x:R(c.x-w/2),y:R(c.y-hh/2),w,h:hh,rot:0,opacity:1});break}
@@ -975,9 +1036,10 @@ function renderProps(){const f=CE.sel&&findItem(CE.sel);
   if(it.type==='box'&&it.kind==='number'){const p=f.parent;s=`<div class="sec"><h4>Number bar in “${esc(p.name)}”</h4>${F.text('label','Name',it.label)}${F.chk('showLabel','Show name',it.showLabel)}
     <label class="f"><span>Value</span><input type="number" data-numval="${it.id}" value="${it.value}" step="any"></label>
     <div class="r4">${numN('min','Min',it.min)}${numN('max','Max',it.max)}${F.num('step','Step',it.step,'any')}</div>
-    ${F.chk('showSign','Show + sign',it.showSign)}${F.sel('style','Display',it.style,[['number','Number'],['bar','Fill bar (needs Max)']])}${it.style==='bar'?F.color('barColor','Bar colour',it.barColor):''}
+    ${F.chk('showSign','Show + sign',it.showSign)}${F.chk('blankZero','Hide when 0',it.blankZero)}${F.sel('style','Display',it.style,[['number','Number'],['bar','Fill bar (needs Max)']])}${it.style==='bar'?F.color('barColor','Bar colour',it.barColor):''}
     <div class="btns"><button class="btn sm pri" data-act="pmbtns">Add + and − buttons</button></div><p class="tip" style="margin:0 0 6px">Position is relative to its group.</p>${geo(it)}</div>${linksHTML(it)}${boxLook}${boxBtns}`}
-  else if(it.type==='box'){const p=f.parent;s=`<div class="sec"><h4>Text box in “${esc(p.name)}”</h4>${F.text('label','Name',it.label)}${F.chk('showLabel','Show name',it.showLabel)}<p class="tip" style="margin:0 0 6px">Double-click it on the card to type there. Position is relative to its group.</p>${geo(it)}</div>${boxLook}${boxBtns}`}
+  else if(it.type==='box'&&it.kind==='picture'){const p=f.parent;s=`<div class="sec"><h4>Picture box in “${esc(p.name)}”</h4>${F.text('label','Name',it.label)}<p class="tip" style="margin:0 0 6px">Players click it to upload their own picture, like a portrait.</p>${F.sel('fit','Fit',it.fit||'cover',[['cover','Fill the box'],['contain','Show all of it']])}<div class="btns"><button class="btn sm" data-act="picset">${it.img?'Replace sample':'Add a sample picture'}</button>${it.img?'<button class="btn sm ghost" data-act="picclear">Remove sample</button>':''}</div>${geo(it)}</div>${boxBtns}`}
+  else if(it.type==='box'){const p=f.parent;s=`<div class="sec"><h4>Text box in “${esc(p.name)}”</h4>${F.text('label','Name',it.label)}${F.chk('showLabel','Show name',it.showLabel)}${F.numf('pitch','Ruled lines (px)',it.pitch||0)}<p class="tip" style="margin:0 0 6px">Ruled lines: set the spacing of the lines on your card art and each line of text sits on one. 0 turns it off. Double-click the box to type there.</p>${geo(it)}</div>${boxLook}${boxBtns}`}
   else if(it.type==='text')s=`<div class="sec"><h4>Text</h4><textarea data-k="text" rows="3">${esc(it.text)}</textarea><p class="tip" style="margin:4px 0 0">Or double-click it on the card to type there.</p>${F.chk('auto','Grow with text',it.auto)}${geo(it)}${rotOp(it)}</div>
     <div class="sec"><h4>Character</h4>${F.sel('font','Font',it.font,fontOpts)}${F.numf('size','Size',it.size)}${F.color('color','Colour',it.color)}<div class="r2">${F.chk('bold','Bold',it.bold)}${F.chk('italic','Italic',it.italic)}</div>${F.sel('align','Align',it.align,ALIGNS)}${F.range('lh','Line height',it.lh||1.2,.8,2.5,.05)}${F.range('ls','Letter spacing',it.ls||0,-.1,.5,.01)}</div>
     <div class="sec"><h4>Effects</h4>${F.numf('strokeW','Outline (px)',it.strokeW||0)}${F.color('strokeColor','Outline colour',it.strokeColor||'#000000')}${F.chk('shadow','Drop shadow',it.shadow)}</div>${actBtns}`;
@@ -988,7 +1050,7 @@ function renderProps(){const f=CE.sel&&findItem(CE.sel);
     <div class="sec"><h4>Group box</h4>${F.color('bg','Fill',it.bg)}${F.range('bgOpacity','Fill opacity',it.bgOpacity,0,1,.05)}${F.color('borderColor','Border',it.borderColor)}<div class="r2">${F.num('borderW','Border width',it.borderW)}${F.num('radius','Radius',it.radius)}</div></div>
     <div class="sec"><h4>All ${it.boxes.length} boxes</h4><div class="btns"><button class="btn sm" data-act="arr-v">Stack</button><button class="btn sm" data-act="arr-h">Row</button><button class="btn sm" data-act="arr-g">Grid</button><button class="btn sm" data-act="addbox">Add text box</button><button class="btn sm" data-act="addnum">Add number bar</button></div>
     ${F.sel('font','Font',b0.font,fontOpts,1)}${F.numf('size','Text size',b0.size,1)}${F.color('color','Text colour',b0.color,1)}${F.color('labelColor','Name colour',b0.labelColor,1)}${F.color('bg','Box fill',b0.bg,1)}${F.color('borderColor','Box border',b0.borderColor,1)}</div>${actBtns}`}
-  else if(it.type==='image')s=`<div class="sec"><h4>Put text on this image</h4><div class="btns"><button class="btn sm pri" data-act="img-group">Text group here</button><button class="btn sm" data-act="img-text">Text here</button><button class="btn sm" data-act="img-num">Number bar here</button></div><p class="tip" style="margin:0">These are locked to the image, so they move with it.</p></div>
+  else if(it.type==='image')s=`<div class="sec"><h4>Player choice</h4>${F.text('choiceSet','Choice set',it.choiceSet||'')}${it.choiceSet?F.text('choiceOpt','Option name',it.choiceOpt||'')+`<label class="f"><span>Showing now</span><select data-choiceshow="${esc(it.choiceSet)}">${(choiceSets(CE.tpl)[it.choiceSet]||[]).map(o=>`<option${o===choiceOf(CE.tpl,it.choiceSet)?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`:''}<p class="tip" style="margin:0">Give several images the same choice set (for example Affinity) and different option names (Mana, Prism, Karstra). Players pick which one shows. Images with the same option name show together.</p></div><div class="sec"><h4>Put text on this image</h4><div class="btns"><button class="btn sm pri" data-act="img-group">Text group here</button><button class="btn sm" data-act="img-text">Text here</button><button class="btn sm" data-act="img-num">Number bar here</button></div><p class="tip" style="margin:0">These are locked to the image, so they move with it.</p></div>
     <div class="sec"><h4>Image</h4>${F.text('name','Name',it.name||'Image')}${geo(it)}${rotOp(it)}<div class="r2">${F.chk('flipX','Flip H',it.flipX)}${F.chk('flipY','Flip V',it.flipY)}</div><div class="btns"><button class="btn sm" data-act="ratio">Original ratio</button><button class="btn sm" data-act="fill">Fill card</button></div><p class="tip">Corner handle keeps the ratio; hold Shift to stretch.</p></div>${actBtns}`;
   else if(it.type==='orn')s=`<div class="sec"><h4>${ORN_NAMES[it.orn]||'Ornament'}</h4>${F.color('color','Colour',it.color)}${geo(it)}${rotOp(it)}</div>${actBtns}`;
   else if(it.type==='shape')s=`<div class="sec"><h4>${it.shape==='ellipse'?'Ellipse':'Rectangle'}</h4>${F.color('fill','Fill',it.fill)}${F.range('fillOpacity','Fill opacity',it.fillOpacity??1,0,1,.05)}${F.color('stroke','Outline',it.stroke)}<div class="r2">${F.num('strokeW','Outline width',it.strokeW)}${it.shape!=='ellipse'?F.num('radius','Radius',it.radius):''}</div>${geo(it)}${rotOp(it)}</div>${actBtns}`;
@@ -998,11 +1060,13 @@ bindForm(cProps,()=>{const f=CE.sel&&findItem(CE.sel);return f&&f.item},(t,k)=>{
   if(it.kind==='number'&&['min','max'].includes(k))changeNum(CE.tpl,tplAcc(CE.tpl),it.id,it.value);
   if(k==='step')it.step=Math.abs(it.step)||1;
   renderCard();save();renderOpts();
-  if(['label','name','text'].includes(k))renderText();if(['showTitle','style','auto'].includes(k))renderProps()},pushHist);
+  if(['label','name','text'].includes(k))renderText();if(['showTitle','style','auto','choiceSet'].includes(k))renderProps()},pushHist);
 function onNumInput(inp,root){const v=parseFloat(inp.value);if(isNaN(v))return;changeNum(CE.tpl,tplAcc(CE.tpl),inp.dataset.numval,v);renderCard();save();
   $$('[data-numval]').forEach(x=>{if(x!==inp){const b=findBoxIn(CE.tpl,x.dataset.numval);if(b)x.value=b.value}})}
 cProps.addEventListener('focusin',e=>{if(e.target.matches('[data-lk],[data-numval]'))pushHist()});
-cProps.addEventListener('input',e=>{const t=e.target;if(t.dataset.numval){onNumInput(t);return}ruleInput(t)});
+cProps.addEventListener('input',e=>{const t=e.target;if(t.dataset.numval){onNumInput(t);return}
+  if(t.dataset.choiceshow!=null){pushHist();CE.tpl.choices=Object.assign({},CE.tpl.choices,{[t.dataset.choiceshow]:t.value});save();renderCard();return}
+  ruleInput(t)});
 cProps.addEventListener('click',e=>{
   if(ruleClick(e))return;
   const a=e.target.closest('[data-act]');if(!a)return;const f=findItem(CE.sel);if(!f)return;const it=f.item,arr=f.parent?f.parent.boxes:CE.tpl.items,i=arr.indexOf(it),fs=baseFs();pushHist();
@@ -1016,6 +1080,8 @@ cProps.addEventListener('click',e=>{
     case 'addbox':case 'addnum':{const b=a.dataset.act==='addnum'?newNumBox('Number',it.boxes[0]?it.boxes[0].size:fs):newBox('Field '+(it.boxes.length+1),it.boxes[0]?it.boxes[0].size:fs);if(it.boxes[0])(a.dataset.act==='addnum'?['font','color','labelColor']:['font','color','labelColor','bg','bgOpacity','borderColor','borderW','radius']).forEach(k=>b[k]=it.boxes[0][k]);it.boxes.push(b);arrange(it,it.boxes.length>4?'g':'v');break}
     case 'ratio':{const im=new Image();im.onload=()=>{it.h=R(it.w*im.naturalHeight/im.naturalWidth);renderCard();renderProps();save()};im.src=W.assets[it.asset];break}
     case 'fill':Object.assign(it,{x:0,y:0,w:CE.tpl.w,h:CE.tpl.h,rot:0});break;
+    case 'picset':pickFiles('image/*',false,fs=>shrinkImage(fs[0],1200,u=>{pushHist();it.img=u;save();renderCard();renderProps()}));break;
+    case 'picclear':it.img=null;break;
     case 'addlink':newRule(it.id);break;
     case 'pmbtns':{const g=f.parent,bs=R(clamp(it.h*.5,22,90)),gp=R(bs*.2);let x=g.x+it.x+it.w+gp;const y=g.y+it.y+(it.h-bs)/2;if(x+2*bs+gp>CE.tpl.w)x=g.x+it.x+it.w-2*bs-gp*2;
       const st=+it.step||1,mi=newBtn('−',-st,it.id,x,y,bs),pl=newBtn('+',st,it.id,x+bs+gp,y,bs);attachTo(mi,g);attachTo(pl,g);CE.tpl.items.push(mi,pl);CE.sel=pl.id;toast('Buttons added and locked to the group');break}
@@ -1031,7 +1097,7 @@ function renderText(){const t=CE.tpl,groups=t.items.filter(i=>i.type==='group'),
   const tabs=`<div class="tabs"><button class="tg${CE.tab!=='rules'?' on':''}" data-tab="text">Text and numbers</button><button class="tg${CE.tab==='rules'?' on':''}" data-tab="rules">Connections${t.links.length?' ('+t.links.length+')':''}</button></div>`;
   if(CE.tab==='rules'){const nb=numBoxesOf(t);cText.innerHTML=`<div class="tphead">${tabs}</div>`+(nb.length<2?`<p class="muted">Add at least two number bars, then connect them here. Use “Number bar” in Card tools.</p>`
     :`<p class="tip" style="margin:4px 0 8px">Pick two number bars and what should happen. For example: If STR goes up by 1, then Carry weight changes by +15.</p>${t.links.map(l=>ruleRow(t,l)).join('')||'<p class="muted">No connections yet.</p>'}<button class="btn sm pri" data-act="newrule" style="width:100%;justify-content:center;margin-top:4px">+ New connection</button>`);return}
-  const boxRow=b=>b.kind==='number'
+  const boxRow=b=>b.kind==='picture'?`<div class="tpb" data-bid="${b.id}"><div class="tpbh"><input type="text" data-blabel="${b.id}" value="${esc(b.label)}" aria-label="Picture box name"><span class="badge">picture</span><button class="x" data-delb="${b.id}" title="Delete">×</button></div></div>`:b.kind==='number'
     ?`<div class="tpb" data-bid="${b.id}"><div class="tpbh"><input type="text" data-blabel="${b.id}" value="${esc(b.label)}" aria-label="Number bar name"><span class="badge">number</span><button class="x" data-delb="${b.id}" title="Delete">×</button></div><input type="number" data-numval="${b.id}" value="${b.value}" step="any"></div>`
     :`<div class="tpb" data-bid="${b.id}"><div class="tpbh"><input type="text" data-blabel="${b.id}" value="${esc(b.label)}" aria-label="Box name"><button class="x" data-delb="${b.id}" title="Delete">×</button></div><textarea data-id="${b.id}" rows="${rowsOf(b.text)}" placeholder="Text players will see…">${esc(b.text)}</textarea></div>`;
   cText.innerHTML=`<div class="tphead">${tabs}<input type="text" id="tp-q" placeholder="Find a box…" value="${esc(textFilter)}"></div>`+
@@ -1497,7 +1563,7 @@ screens.pworld={enter(){$('#pw-name').textContent=PW.name;$('#pw-desc').textCont
 $('#pw-back').onclick=()=>show(PREVIEW?'world':'home');
 const myChars=()=>PDB.chars.filter(c=>c.worldId===PW.id);
 const baseTpl=c=>PW.templates.find(x=>x.id===c.tplId)||c.snap;
-function charTpl(c){const o=JSON.parse(JSON.stringify(baseTpl(c)));o.items.forEach(i=>i.boxes&&i.boxes.forEach(b=>{const v=c.values[b.id];if(v==null)return;if(b.kind==='number')b.value=+v;else b.text=v}));return o}
+function charTpl(c){const o=JSON.parse(JSON.stringify(baseTpl(c)));o.items.forEach(i=>i.boxes&&i.boxes.forEach(b=>{const v=c.values[b.id];if(v==null)return;if(b.kind==='number')b.value=+v;else if(b.kind==='picture')b.img=v;else b.text=v}));if(c.choices)o.choices=Object.assign({},o.choices,c.choices);return o}
 function renderPWorld(){const ch=myChars();
   $('#pw-chars').innerHTML=ch.length?ch.map(c=>`<article class="tile" data-id="${c.id}"><div class="thumb" data-act="open">${cardThumb(charTpl(c),184,PW)}</div><div class="tbody"><h3>${esc(c.name)}</h3><p>${esc(baseTpl(c).name)}</p></div><div class="tacts"><button class="btn pri sm" data-act="open">Open</button><button class="btn sm ghost" data-act="del">Delete</button></div></article>`).join('')
     :`<div class="empty">${PW.templates.length?'You have no characters in this world yet. Make one from a card.':"The Writer hasn't added any cards to this world yet."}</div>`;
@@ -1527,26 +1593,34 @@ const applyPC=()=>{pcWorld.style.transform=`translate(${PC.pan.x}px,${PC.pan.y}p
 function fitPC(){const t=baseTpl(PC.c);fitView(PC,pcStage,t.w,t.h,applyPC,innerWidth>900&&!pcWin.classList.contains('min')?360:0)}
 const rowsFor=t=>Math.min(8,Math.max(1,(String(t).match(/\n/g)||[]).length+1));
 const pAcc={get:id=>{const v=PC.c.values[id];if(v!=null&&v!==''&&!isNaN(+v))return +v;const b=findBoxIn(baseTpl(PC.c),id);return b?(+b.value||0):0},set:(id,v)=>{PC.c.values[id]=v}};
-function renderPCText(){const t=charTpl(PC.c),gs=t.items.filter(i=>i.type==='group'&&i.boxes.length);
-  pcText.innerHTML=gs.length?gs.map(g=>`<div class="sec"><h4>${esc(g.name)}</h4>${g.boxes.map(b=>b.kind==='number'
+function renderPCText(){const t=charTpl(PC.c),gs=t.items.filter(i=>i.type==='group'&&i.boxes.length),cs=choiceSets(t);
+  pcText.innerHTML=(Object.keys(cs).length?`<div class="sec"><h4>Choices</h4>${Object.entries(cs).map(([set,opts])=>`<label class="f"><span>${esc(set)}</span><select data-pchoice="${esc(set)}">${opts.map(o=>`<option${o===choiceOf(t,set)?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`).join('')}</div>`:'')+
+  (gs.length?gs.map(g=>`<div class="sec"><h4>${esc(g.name)}</h4>${g.boxes.map(b=>b.kind==='picture'
+    ?`<div class="ptb" data-bid="${b.id}"><label>${esc(b.label)}</label><div class="btns" style="margin:0"><button class="btn sm pri" data-ppic="${b.id}">${PC.c.values[b.id]?'Change picture':'Choose a picture'}</button>${PC.c.values[b.id]?`<button class="btn sm ghost" data-ppicx="${b.id}">Remove</button>`:''}</div></div>`
+    :b.kind==='number'
     ?`<div class="ptb" data-bid="${b.id}"><label for="pt-${b.id}">${esc(b.label)}</label><div class="pnum"><button class="btn sm" data-pstep="-1" data-for="${b.id}" aria-label="Decrease ${esc(b.label)}">−</button><input type="number" id="pt-${b.id}" data-pnum="${b.id}" value="${b.value}" step="any"><button class="btn sm" data-pstep="1" data-for="${b.id}" aria-label="Increase ${esc(b.label)}">+</button></div></div>`
-    :`<div class="ptb" data-bid="${b.id}"><label for="pt-${b.id}">${esc(b.label)}</label><textarea id="pt-${b.id}" data-id="${b.id}" rows="${rowsFor(b.text)}">${esc(b.text)}</textarea></div>`).join('')}</div>`).join(''):'<p class="muted">This card has nothing to fill in.</p>'}
+    :`<div class="ptb" data-bid="${b.id}"><label for="pt-${b.id}">${esc(b.label)}</label><textarea id="pt-${b.id}" data-id="${b.id}" rows="${rowsFor(b.text)}">${esc(b.text)}</textarea></div>`).join('')}</div>`).join(''):'<p class="muted">This card has nothing to fill in.</p>')}
+function pickPicture(id){pickFiles('image/*',false,fs=>shrinkImage(fs[0],1200,u=>{PC.c.values[id]=u;renderPC();renderPCText();psave()}))}
 function refreshPNums(except){$$('[data-pnum]',pcText).forEach(x=>{if(x!==except)x.value=pAcc.get(x.dataset.pnum)})}
 function pMark(id){PC.sel=id;$$('.ptb',pcText).forEach(p=>p.classList.toggle('on',p.dataset.bid===id));renderPC()}
 pcText.addEventListener('focusin',e=>{const id=e.target.dataset.id||e.target.dataset.pnum;if(id)pMark(id)});
 pcText.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.pchoice!=null){PC.c.choices=Object.assign({},PC.c.choices,{[t.dataset.pchoice]:t.value});renderPC();psave();return}
   if(t.dataset.pnum){const v=parseFloat(t.value);if(isNaN(v))return;changeNum(baseTpl(PC.c),pAcc,t.dataset.pnum,v);renderPC();refreshPNums(t);psave();return}
   const id=t.dataset.id;if(!id)return;PC.c.values[id]=t.value;t.rows=rowsFor(t.value);renderPC();psave()});
-pcText.addEventListener('click',e=>{const b=e.target.closest('[data-pstep]');if(!b)return;const id=b.dataset.for,bx=findBoxIn(baseTpl(PC.c),id);if(!bx)return;
+pcText.addEventListener('click',e=>{const pp=e.target.closest('[data-ppic]');if(pp){pickPicture(pp.dataset.ppic);return}
+  const px=e.target.closest('[data-ppicx]');if(px){delete PC.c.values[px.dataset.ppicx];renderPC();renderPCText();psave();return}
+  const b=e.target.closest('[data-pstep]');if(!b)return;const id=b.dataset.for,bx=findBoxIn(baseTpl(PC.c),id);if(!bx)return;
   changeNum(baseTpl(PC.c),pAcc,id,pAcc.get(id)+(+b.dataset.pstep)*(Math.abs(+bx.step)||1));PC.sel=id;renderPC();refreshPNums();psave()});
 pcStage.addEventListener('pointerdown',e=>{if(e.target.closest('.hint'))return;
   const bt=e.target.closest('.it-btn');if(bt&&e.button===0){e.preventDefault();const t=baseTpl(PC.c),it=t.items.find(i=>i.id===bt.dataset.id);if(it&&pressBtn(t,pAcc,it)){PC.sel=it.target;renderPC();refreshPNums();psave()}return}
   const b=e.target.closest('.it-box');
+  if(b&&e.button===0&&b.classList.contains('it-pic')){pickPicture(b.dataset.id);return}
   if(b&&e.button===0){const fld=$(`[data-id="${b.dataset.id}"],[data-pnum="${b.dataset.id}"]`,pcText);if(fld){pcWin.classList.remove('min');fld.scrollIntoView({block:'center'});setTimeout(()=>{fld.focus();fld.select&&fld.dataset.pnum&&fld.select()},0);return}}
   startPan(e,PC,pcStage,applyPC)});
 pcStage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(PC,pcStage,applyPC,e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)))},{passive:false});
 $('#pc-zin').onclick=()=>zoomCenter(PC,pcStage,applyPC,1.25);$('#pc-zout').onclick=()=>zoomCenter(PC,pcStage,applyPC,.8);$('#pc-fit').onclick=fitPC;
-$('#pc-copy').onclick=()=>{const t=charTpl(PC.c);const txt=[PC.c.name,...t.items.filter(i=>i.type==='group').flatMap(g=>['',g.name.toUpperCase(),...g.boxes.map(b=>`${b.label}: ${b.kind==='number'?fmtNum(b,b.value):b.text}`)])].join('\n');
+$('#pc-copy').onclick=()=>{const t=charTpl(PC.c);const txt=[PC.c.name,...t.items.filter(i=>i.type==='group').flatMap(g=>['',g.name.toUpperCase(),...g.boxes.filter(b=>b.kind!=='picture').map(b=>`${b.label}: ${b.kind==='number'?fmtNum(b,b.value):b.text}`)])].join('\n');
   navigator.clipboard.writeText(txt).then(()=>toast('Character copied as text'),()=>toast('Copy was blocked by the browser'))};
 /* map viewer */
 const PM={map:null,zoom:1,pan:{x:0,y:0}};const pmStage=$('#pm-stage'),pmWorld=$('#pm-world');
